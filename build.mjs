@@ -9,6 +9,12 @@ const css = '?v=' + Date.now().toString(36);
 const pages = [];
 const NAV = [['quiz.html', 'Vibe quiz'], ['daily.html', 'Daily question'], ['date-ideas.html', 'Date ideas'], ['safety.html', 'Safety']];
 
+// Tells search engines that Xupid is a brand name, not a misspelling.
+const brand = { '@context': 'https://schema.org', '@graph': [
+  { '@type': 'WebSite', '@id': `${C.siteUrl}/#site`, name: 'Xupid', alternateName: ['Xupid dating app', 'xupid.in'], url: `${C.siteUrl}/`, inLanguage: 'en-IN', publisher: { '@id': `${C.siteUrl}/#org` } },
+  { '@type': 'Organization', '@id': `${C.siteUrl}/#org`, name: 'Xupid', url: `${C.siteUrl}/`, logo: `${C.siteUrl}/assets/icon-512.png`, description: 'Xupid is a dating app with no swiping, opening in Pune first.', sameAs: [C.instagramUrl].filter(Boolean) },
+] };
+
 function page(file, title, desc, body, { head = '#fff', index = true, bar = true } = {}) {
   pages.push([file, index]);
   const url = `${C.siteUrl}/${file === 'index.html' ? '' : file}`;
@@ -22,7 +28,7 @@ ${index ? `<link rel="canonical" href="${url}">` : '<meta name="robots" content=
 <meta name="theme-color" content="${head}"><link rel="icon" href="/assets/icon-192.png" type="image/png"><link rel="apple-touch-icon" href="/assets/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@400;600;700;800&display=swap">
-<link rel="stylesheet" href="/assets/site.css${css}"><script type="module" src="/assets/site.js${css}"></script>
+${file === 'index.html' ? `<script type="application/ld+json">${JSON.stringify(brand)}</script>\n` : ''}<link rel="stylesheet" href="/assets/site.css${css}"><script type="module" src="/assets/site.js${css}"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -53,7 +59,7 @@ const faqs = [
 const faqHtml = a => a.map(([q, t]) => `<details><summary>${q}</summary><p>${t}</p></details>`).join('');
 
 const badge = a => `<ul class="badges">${a.map(([l, r]) => `<li><span>${l}</span><b>${r}</b></li>`).join('')}</ul>`;
-page('index.html', 'Xupid: Just talk. Get understood. Meet your person.', 'No swiping. Chat with your bestie, then get introduced to someone who fits. Opening in Pune first.', `
+page('index.html', 'Xupid dating app: Just talk. Get understood. Meet your person.', 'Xupid is a dating app with no swiping. Chat with your bestie, then get introduced to someone who fits. Opening in Pune first.', `
 <section class="hero plum"><div class="two"><div><h1>Just talk.<br>Get understood.<br>Meet your person.</h1><p class="lead">No swiping. Your bestie gets to know you, then introduces you to someone who fits.</p><div class="row"><a class="btn" href="download.html">Get Xupid</a><a class="btn line" href="quiz.html">Find my vibe</a></div></div>
 <div class="demo" role="group" aria-label="Try a chat with your bestie"><div class="demo-top"><img src="/assets/cat.jpg" alt=""><div><b>your bestie</b><span>try it, this is a demo</span></div><button class="say restart">Restart</button></div><div class="demo-body" aria-live="polite" tabindex="0"></div><div class="demo-foot"></div></div></div></section>
 <section><h2>Zero swipes to a first date</h2><ol class="steps"><li><h3>Talk to your bestie</h3><p>Food, bad days, that one trek. Just chat.</p></li><li><h3>Get introduced</h3><p>One person at a time, with why you’d work and where you’d differ.</p></li><li><h3>Both say yes</h3><p>Answer one question each. Then the chat opens.</p></li></ol></section>
