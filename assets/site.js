@@ -78,7 +78,7 @@ if (demo) {
     clear();
     if (yes) {
       show(el('h3', { textContent: 'It’s mutual!' })); show(el('p', { className: 'note', textContent: 'One question for you both. Then the chat opens.' }));
-      await type('perfect Sunday in Pune?', id); if (id !== run) return;
+      await type('perfect Sunday?', id); if (id !== run) return;
       const a = await choose([['Vetal Tekdi, then breakfast', 'Vetal Tekdi, then breakfast'], ['Sleep till noon', 'Sleep till noon'], ['Bookshop and coffee', 'Bookshop and coffee']]); if (id !== run) return;
       bub(a, true); await type(`${name}: “same, but you’re buying the coffee”`, id); if (id !== run) return;
     } else show(el('h3', { textContent: 'Fair enough. You always decide.' }));
