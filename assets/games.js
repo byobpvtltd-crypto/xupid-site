@@ -1,4 +1,4 @@
-import { COUPLE, COUPLE_SAY, KNOW, KNOW_SAY, FLAMES, CRUSH, CRUSH_SAY, VALENTINE } from './games-data.js';
+import { COUPLE, COUPLE_SAY, DARES, KNOW, KNOW_SAY, FLAMES, CRUSH, CRUSH_SAY, VALENTINE } from './games-data.js';
 
 export function games({ $, $$, el, store, share, whatsapp, base, cleanName, wait, toast }) {
   const hash = new URLSearchParams(location.hash.slice(1));
@@ -102,6 +102,36 @@ export function games({ $, $$, el, store, share, whatsapp, base, cleanName, wait
       }));
     };
     $('.redo', result).onclick = () => { show(intro); go($('h1', intro)); };
+  }
+
+  /* Days together. Day counts use UTC dates so clock changes can't shift them. */
+  const dy = $('#days');
+  if (dy) {
+    const DAY = 864e5, input = $('input', dy), out = $('.result', dy), now = () => { const n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()); };
+    const nice = t => new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }), many = (n, w) => `${n.toLocaleString('en-IN')} ${w}${n === 1 ? '' : 's'}`;
+    const plusMonths = (t, m) => { const d = new Date(t), last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + m + 1, 0)).getUTCDate(); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + m, Math.min(d.getUTCDate(), last)); };
+    input.max = new Date(now()).toISOString().slice(0, 10);
+    const count = () => {
+      const start = Date.parse(input.value), today = now(), bad = !(start <= today) || start < Date.UTC(1940, 0, 1); $('.need', dy).hidden = !bad; out.hidden = bad; if (bad) return false;
+      const n = Math.round((today - start) / DAY); let m = 0; while (plusMonths(start, m + 1) <= today) m++;
+      const y = Math.floor(m / 12), rest = Math.round((today - plusMonths(start, m)) / DAY), parts = [y && many(y, 'year'), m % 12 && many(m % 12, 'month'), rest && many(rest, 'day')].filter(Boolean);
+      $('.score', out).textContent = n ? many(n, 'day') : 'Day zero'; $('.long', out).textContent = n ? (m ? `That’s ${parts.join(', ')}.` : 'Still brand new.') : 'It starts today.';
+      const mark = [50, 100, 200, 365, 500, 1000].find(x => x > n) || (Math.floor(n / 1000) + 1) * 1000, ann = plusMonths(start, (y + 1) * 12), left = t => Math.round((t - today) / DAY);
+      $('.next-up', out).replaceChildren(...[[many(mark, 'day'), start + mark * DAY], [`${y + 1}-year anniversary`, ann]].sort((a, b) => a[1] - b[1]).map(([w, t]) => el('li', {}, el('b', { textContent: w }), el('span', { textContent: `${nice(t)}, ${left(t) === 1 ? 'tomorrow' : `in ${many(left(t), 'day')}`}` }))));
+      send(out, () => n ? `We’ve been together ${many(n, 'day')}. Count yours:` : 'It’s day zero for us. Count yours:', () => base + 'days-together.html'); return true;
+    };
+    const saved = store.get('since', ''); if (saved) { input.value = saved; if (!count()) input.value = ''; }
+    dy.onsubmit = e => { e.preventDefault(); if (count()) { store.set('since', input.value); out.scrollIntoView({ block: 'nearest' }); } };
+    $('.forget', dy).onclick = () => { store.set('since', ''); input.value = ''; out.hidden = true; input.focus(); };
+  }
+
+  /* Truth or dare: nothing repeats until every card in that pile has been seen */
+  const td = $('#dare');
+  if (td) {
+    let who = 'friends'; const piles = {};
+    $$('[data-who]', td).forEach(b => b.onclick = () => { who = b.dataset.who; $$('[data-who]', td).forEach(x => x.setAttribute('aria-pressed', x === b)); $('.kind', td).textContent = 'Pass the phone, then pick.'; $('.big', td).textContent = 'Ready?'; });
+    $$('[data-pick]', td).forEach(b => b.onclick = () => { const k = +b.dataset.pick, id = who + k; if (!piles[id]?.length) piles[id] = [...DARES[who][k]]; const pile = piles[id]; $('.kind', td).textContent = k ? 'Dare' : 'Truth'; $('.big', td).textContent = pile.splice(Math.floor(Math.random() * pile.length), 1)[0]; });
+    $('.ask', td).onclick = () => share('Truth or dare?', base + 'truth-or-dare.html');
   }
 
   /* Valentine Week countdown, in local time */

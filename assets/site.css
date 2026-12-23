@@ -83,3 +83,4 @@ footer{background:var(--jamun);color:#fff;padding:64px var(--pad) 110px}.foot{di
 .spots{list-style:none;padding:0;margin:0 0 10px}.spots li{display:grid;grid-template-columns:1fr auto;gap:4px 20px;padding:18px 0;margin:0!important;border-bottom:2px solid var(--blush)}.spots h3{margin:0}.spots b{color:var(--plum)}.spots p{grid-column:1/-1;margin:0}
 .guide table{width:100%;border-collapse:collapse;margin:0 0 20px}.guide th,.guide td{text-align:left;vertical-align:top;padding:14px 12px 14px 0;border-bottom:2px solid var(--blush)}
 @media(max-width:900px){.g-cupid{display:none}.spots li{grid-template-columns:1fr}.guide th,.guide td{font-size:1rem;padding-right:10px}}
+#days .score{font-size:clamp(3rem,13vw,5.4rem);line-height:1.05}#days .long{margin-top:14px}
