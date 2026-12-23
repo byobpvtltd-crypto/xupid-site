@@ -162,7 +162,8 @@ if (quiz) {
     x.font = '600 56px Figtree'; x.fillText('My dating vibe is', 540, 270);
     let size = 236; do x.font = `${size -= 6}px "DM Serif Display"`; while (x.measureText(V.name).width > 940); x.fillText(V.name, 540, 480);
     x.font = '600 52px Figtree'; x.fillText(V.line, 540, 590);
-    const img = new Image(); img.src = '/assets/cat.jpg'; await img.decode(); x.save(); x.beginPath(); x.arc(540, 1090, 390, 0, 7); x.clip(); x.drawImage(img, 150, 700, 780, 780); x.restore();
+    const img = new Image(); img.src = '/assets/cupid-aiming.png'; await img.decode();
+    const t = el('canvas', { width: 610, height: 768 }), y = t.getContext('2d'); y.drawImage(img, 0, 0, 610, 768); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#fff'; y.fillRect(0, 0, 610, 768); x.drawImage(t, 235, 710);
     x.font = '600 58px Figtree'; x.fillText('What’s yours?', 540, 1640); x.font = '130px "DM Serif Display"'; x.fillText('xupid.in', 540, 1790);
     const blob = await new Promise(r => c.toBlob(r, 'image/png')), file = new File([blob], `xupid-${v}.png`, { type: 'image/png' });
     if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }

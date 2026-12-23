@@ -31,12 +31,12 @@ section,.band{padding:clamp(56px,9vw,120px) var(--pad)}
 .pop{animation:pop .28s cubic-bezier(.2,.9,.3,1.3)}@keyframes pop{from{transform:scale(.9);opacity:0}}
 .choice{display:block;width:100%;text-align:left;border:0;background:var(--blush);color:inherit;font:600 1.125rem/1.35 var(--body);padding:16px 20px;border-radius:18px;cursor:pointer;min-height:56px}.choice:hover,.choice[aria-pressed=true]{background:var(--haldi)}.choices{display:grid;gap:10px}
 .dots i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--plum);margin-right:4px;animation:dot .7s infinite alternate}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}@keyframes dot{to{opacity:.2}}
-.cat{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;display:block}
+
 .badges{display:flex;flex-wrap:wrap;gap:12px;padding:0;margin:0;list-style:none}.badges li{background:#fff;border-radius:22px;padding:14px 20px;margin:0}.badges span{display:block;color:var(--soft);font-size:1rem}.badges b{font:400 1.6rem/1.1 var(--display);color:var(--plum)}
 .x{width:44px;height:44px;border:0;border-radius:50%;background:transparent;font-size:1.8rem;line-height:1;cursor:pointer;color:inherit}
 /* lists and tools */
 .steps{list-style:none;padding:0;margin:40px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,4vw,56px);counter-reset:s}.steps li{counter-increment:s}.steps li:before{content:counter(s);font:400 4.6rem/.9 var(--display);display:block;color:var(--plum)}
-.tools{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}.tool{padding:clamp(26px,3.4vw,46px);border-radius:34px;text-decoration:none;display:flex;flex-direction:column;justify-content:flex-end;min-height:250px}.tool:first-child{grid-row:span 2}.tool h3{font:400 clamp(2rem,3.4vw,3.1rem)/1 var(--display)}.tool p{margin:0}.tool .cat{width:min(210px,60%);margin:0 auto 20px}.tool span{font-weight:700;text-decoration:underline;margin-top:14px}
+.tools{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}.tool{padding:clamp(26px,3.4vw,46px);border-radius:34px;text-decoration:none;display:flex;flex-direction:column;justify-content:flex-end;min-height:250px}.tool:first-child{grid-row:span 2}.tool h3{font:400 clamp(2rem,3.4vw,3.1rem)/1 var(--display)}.tool p{margin:0}.tool .cupid{width:min(210px,60%);margin:0 auto 20px}.tool span{font-weight:700;text-decoration:underline;margin-top:14px}
 details{border-bottom:2px solid rgb(59 10 63/.18)}summary{cursor:pointer;font-weight:700;font-size:1.25rem;padding:18px 36px 18px 0;list-style:none;position:relative}summary::-webkit-details-marker{display:none}summary:after{content:"+";position:absolute;right:4px;top:8px;font-size:2rem;font-weight:400}details[open] summary:after{content:"\2013"}
 .panel{width:100%;max-width:680px;margin-inline:auto;background:#fff;border-radius:34px;padding:clamp(24px,5vw,52px)}.panel h2{font-size:clamp(2rem,4.6vw,3.1rem)}
 .bar{height:12px;border-radius:9px;background:var(--blush);overflow:hidden;margin-bottom:26px}.bar i{display:block;height:100%;background:var(--parrot);border-radius:9px;transition:width .35s}
@@ -76,3 +76,6 @@ footer{background:var(--jamun);color:#fff;padding:64px var(--pad) 110px}.foot{di
 .days{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.days li{background:var(--blush);border-radius:28px;padding:24px;margin:0}.days h2{font:400 2rem/1.1 var(--display);margin:4px 0 12px}.days p{margin:0}.days time{font-weight:600}.days .next-day{background:var(--guava)}
 .count-pill{display:inline-block;background:#fff;color:var(--plum);font-weight:700;border-radius:99px;padding:12px 24px;margin:20px 0 0}
 @media(max-width:900px){.days{grid-template-columns:1fr}}
+.cupid{aspect-ratio:4/5;width:100%;background:var(--plum);-webkit-mask:var(--pose) center/contain no-repeat;mask:var(--pose) center/contain no-repeat}.plum .cupid,.dark .cupid{background:#fff}
+.aiming{--pose:url(/assets/cupid-aiming.png)}.flying{--pose:url(/assets/cupid-flying.png)}.searching{--pose:url(/assets/cupid-searching.png)}.unlocking{--pose:url(/assets/cupid-unlocking.png)}
+@media(prefers-reduced-motion:no-preference){.cupid{animation:hover 1.7s ease-in-out 4 alternate}@keyframes hover{to{transform:translateY(-3%)}}}
