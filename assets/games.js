@@ -1,0 +1,95 @@
+import { KNOW, KNOW_SAY, FLAMES, CRUSH, CRUSH_SAY, VALENTINE } from './games-data.js';
+
+export function games({ $, $$, el, store, share, whatsapp, base, cleanName, wait, toast }) {
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const send = (root, text, url) => { $('.ask', root).onclick = () => share(text(), url()); const wa = $('.wa', root); wa.href = whatsapp(text(), url()); };
+  const go = n => { scrollTo({ top: 0 }); n.setAttribute('tabindex', '-1'); n.focus({ preventScroll: true }); };
+  // Shows one question at a time and hands back the picks.
+  function ask(root, list, done, back) {
+    const picks = [];
+    const step = () => {
+      const i = picks.length; if (i === list.length) { root.hidden = true; return done(picks); }
+      root.hidden = false; $('.count', root).textContent = `Question ${i + 1} of ${list.length}`; $('.bar i', root).style.width = `${(i + 1) / (list.length + 1) * 100}%`;
+      const big = $('.big', root); big.textContent = list[i][0];
+      $('.choices', root).replaceChildren(...list[i][1].map((t, k) => { const b = el('button', { className: 'choice', textContent: t }); b.onclick = () => { picks.push(k); step(); }; return b; }));
+      big.focus({ preventScroll: true });
+    };
+    $('.back', root).onclick = () => { if (picks.length) { picks.pop(); step(); } else { root.hidden = true; back(); } };
+    step();
+  }
+
+  /* How well do you know me? The answers travel in the link after the #, so nothing is sent to us. */
+  const know = $('#know');
+  if (know) {
+    const N = 8, mix = i => (i * 7 + 3) % 4; // stops a friend reading the answers straight off the link
+    const pack = (ids, picks) => ids.map((q, i) => q.toString(36) + ((picks[i] + mix(i + q)) % 4)).join('');
+    const unpack = s => { if (!/^([0-9a-z][0-3]){8}$/.test(s || '')) return null; const out = s.match(/../g).map((p, i) => { const q = parseInt(p[0], 36); return [q, (+p[1] - mix(i + q) % 4 + 4) % 4]; }); return out.every(([q]) => KNOW[q]) && new Set(out.map(o => o[0])).size === N ? out : null; };
+    const quiz = unpack(hash.get('k')), who = cleanName(hash.get('n')) || 'your friend';
+    const [intro, asking, made, result] = ['.intro', '.asking', '.made', '.result'].map(s => $(s, know));
+    const show = n => { [intro, asking, made, result].forEach(x => x.hidden = x !== n); };
+    const name = $('#kn', know); name.value = store.get('name', '');
+    const make = () => {
+      const mine = cleanName(name.value); if (!mine) { $('.need', know).hidden = false; name.focus(); return; }
+      $('.need', know).hidden = true; store.set('name', mine);
+      const ids = [...KNOW.keys()]; for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; } ids.length = N;
+      show(asking);
+      ask(asking, ids.map(q => [KNOW[q][0], KNOW[q][2]]), picks => {
+        show(made); const url = `${base}know-me.html#k=${pack(ids, picks)}&n=${encodeURIComponent(mine)}`;
+        send(made, () => 'How well do you know me? 8 questions, no cheating.', () => url); store.set('know', url); go($('h2', made));
+      }, () => show(intro));
+    };
+    $('.go', know).onclick = make; name.onkeydown = e => { if (e.key === 'Enter') make(); };
+    if (quiz) {
+      $('h1', intro).textContent = `How well do you know ${who}?`; $('.lead', intro).textContent = '8 questions. Guess what they said.'; $('.own', intro).hidden = true; $('.play', intro).hidden = false;
+      $('.play', intro).onclick = () => { show(asking); ask(asking, quiz.map(([q]) => [KNOW[q][1].replace('{n}', who), KNOW[q][2]]), picks => {
+        show(result); const right = quiz.filter(([, a], i) => a === picks[i]).length;
+        $('.score', result).textContent = `${right}/${N}`; $('.say-it', result).textContent = KNOW_SAY.find(([min]) => right >= min)[1];
+        $('.review', result).replaceChildren(...quiz.map(([q, a], i) => el('li', { className: a === picks[i] ? 'yes' : 'no' }, el('span', { textContent: KNOW[q][1].replace('{n}', who) }), el('b', { textContent: KNOW[q][2][a] }), a === picks[i] ? el('small', { textContent: 'You got it' }) : el('small', { textContent: `You said “${KNOW[q][2][picks[i]]}”` }))));
+        $('.tell', result).textContent = `Send ${who} your score`; $('.tell', result).onclick = () => share(`I got ${right}/${N} on your quiz. Now try mine:`, `${base}know-me.html`);
+        go($('.score', result));
+      }, () => show(intro)); };
+      $('.mine', result).onclick = () => { history.replaceState(null, '', location.pathname); show(intro); $('h1', intro).textContent = 'Now make yours'; $('.lead', intro).textContent = 'Answer 8 questions, then see who really knows you.'; $('.own', intro).hidden = false; $('.play', intro).hidden = true; go($('h1', intro)); };
+    }
+    $('.again', made).onclick = () => show(intro);
+  }
+
+  /* FLAMES */
+  const fl = $('#flames');
+  if (fl) {
+    const [a, b] = $$('input', fl), out = $('.result', fl); let run = 0;
+    const letters = s => [...s.normalize('NFD').toLowerCase()].filter(c => /[\p{L}\p{Mc}]/u.test(c));
+    fl.onsubmit = async e => {
+      e.preventDefault(); const id = ++run, x = letters(a.value), y = letters(b.value), err = $('.need', fl);
+      err.hidden = !!(x.length && y.length); if (!err.hidden) return;
+      for (let i = x.length - 1; i >= 0; i--) { const j = y.indexOf(x[i]); if (j >= 0) { x.splice(i, 1); y.splice(j, 1); } }
+      const count = x.length + y.length; out.hidden = false; const done = $('.done', fl); done.hidden = true;
+      $('.left', fl).textContent = count ? `${count} letters left after cancelling the ones you share.` : 'Every letter cancels out. That’s so rare we’re calling it.';
+      const tiles = $$('.tiles i', fl); tiles.forEach(t => t.className = '');
+      const ring = [...'FLAMES']; let at = 0;
+      if (count) while (ring.length > 1) { at = (at + count - 1) % ring.length; const [gone] = ring.splice(at, 1); await wait(420); if (id !== run) return; tiles['FLAMES'.indexOf(gone)].className = 'gone'; }
+      const r = count ? ring[0] : 'L'; tiles['FLAMES'.indexOf(r)].className = 'win'; $('.r', fl).textContent = FLAMES[r][0]; $('.r-line', fl).textContent = FLAMES[r][1]; done.hidden = false;
+      send(done, () => `I got “${FLAMES[r][0]}” on FLAMES. Try yours:`, () => base + 'flames.html');
+      out.scrollIntoView({ block: 'nearest' });
+    };
+  }
+
+  /* Does my crush like me? */
+  const cr = $('#crush');
+  if (cr) {
+    const [intro, asking, result] = ['.intro', '.asking', '.result'].map(s => $(s, cr));
+    const start = () => { intro.hidden = result.hidden = true; ask(asking, CRUSH.map(([q, o]) => [q, o.map(x => x[0])]), picks => {
+      const n = picks.reduce((t, p, i) => t + CRUSH[i][1][p][1], 0), [, h, t] = CRUSH_SAY.find(([min]) => n >= min);
+      result.hidden = false; $('.r', cr).textContent = h; $('.r-line', cr).textContent = t; $('.meter i', cr).style.width = `${Math.max(4, Math.round(n / 21 * 100))}%`;
+      send(result, () => `Does my crush like me? I got “${h}”. Try yours:`, () => base + 'does-my-crush-like-me.html'); go($('.r', cr));
+    }, () => { intro.hidden = false; }); };
+    $('.go', cr).onclick = start; $('.redo', cr).onclick = start;
+  }
+
+  /* Valentine Week countdown, in local time */
+  const val = $('#countdown');
+  if (val) {
+    const now = new Date(), today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()), next = VALENTINE.find(v => Date.parse(v[0]) >= today);
+    if (next) { const d = Math.round((Date.parse(next[0]) - today) / 864e5); val.textContent = d ? `${d} ${d === 1 ? 'day' : 'days'} to ${next[1]}` : `Today is ${next[1]}`; val.hidden = false; $(`[data-day="${next[0]}"]`)?.classList.add('next-day'); }
+  }
+  $$('[data-copy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast('Copied'); } catch { toast('Couldn’t copy. Press and hold the text instead.'); } });
+}

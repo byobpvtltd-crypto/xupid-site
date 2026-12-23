@@ -1,4 +1,5 @@
 import { VIBES, QUIZ, DAILY, DATES, ICE, TRAITS, matchScore } from './data.js';
+import { games } from './games.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -219,3 +220,5 @@ if (inst) {
 /* Contact form opens the visitor's own email app */
 const cf = $('#contact-form');
 if (cf) cf.onsubmit = e => { e.preventDefault(); const d = new FormData(cf); location.href = `mailto:${cf.dataset.to}?subject=${encodeURIComponent(d.get('topic'))}&body=${encodeURIComponent(d.get('message'))}`; };
+
+games({ $, $$, el, store, share, whatsapp, base, cleanName, wait, toast });

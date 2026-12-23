@@ -1,0 +1,57 @@
+// Shared by the pages (build.mjs) and the games in the browser (games.js).
+// Know-me questions: [what you answer, what your friend sees, options]. Only ever add to the END: links store positions.
+export const KNOW = [
+  ['It’s 2am and you’re hungry. You make…', 'It’s 2am and {n} is hungry. They make…', ['Maggi', 'A food order', 'Whatever’s in the fridge', 'Nothing, back to sleep']],
+  ['Your phone battery is usually…', '{n}’s phone battery is usually…', ['Fully charged', 'Around half', 'On 4%', 'Already dead']],
+  ['You say “five minutes away”. You’re…', '{n} says “five minutes away”. They’re…', ['Actually five minutes away', 'In an auto', 'In the shower', 'Still in bed']],
+  ['Your hidden talent is…', '{n}’s hidden talent is…', ['Cooking', 'Dancing', 'Remembering everything', 'Sleeping anywhere']],
+  ['The quickest way to annoy you?', 'The quickest way to annoy {n}?', ['Chew loudly', 'Cancel last minute', 'Reply “k”', 'Touch their food']],
+  ['Your perfect Sunday is…', '{n}’s perfect Sunday is…', ['A trek', 'Bed till noon', 'A long lunch out', 'Movies at home']],
+  ['When you like someone, you…', 'When {n} likes someone, they…', ['Tell them', 'Tell everyone else', 'Act weird', 'Deny it forever']],
+  ['Pick your drink.', '{n}’s drink is…', ['Chai', 'Coffee', 'Cold coffee', 'Just water']],
+  ['You won ₹10,000. First thing?', '{n} won ₹10,000. First thing?', ['Food', 'Shopping', 'A trip', 'Save it']],
+  ['In the group chat, you’re the one who…', 'In the group chat, {n} is the one who…', ['Replies first', 'Only sends memes', 'Reads and vanishes', 'Sends voice notes']],
+  ['Your go-to song mood is…', '{n}’s go-to song mood is…', ['Heartbreak', 'Party', 'Old Hindi', 'Lo-fi']],
+  ['You’re most scared of…', '{n} is most scared of…', ['Lizards', 'Heights', 'Horror movies', 'Phone calls']],
+];
+export const KNOW_SAY = [[8, 'Are you two the same person?'], [6, 'You really do listen.'], [4, 'Not bad. Not best-friend good.'], [2, 'You need to hang out more.'], [0, 'Have you two met?']];
+
+export const FLAMES = {
+  F: ['Friends', 'Solid. Or the slowest love story ever.'], L: ['Lovers', 'Act normal. Act normal.'], A: ['Affection', 'Something’s there. Go find out what.'],
+  M: ['Marriage', 'Slow down. Ask them for coffee first.'], E: ['Enemies', 'So, enemies to lovers, then?'], S: ['Siblings', 'Ouch. We don’t talk about this one.'],
+};
+
+// Each answer scores 0 to 3.
+export const CRUSH = [
+  ['Who texts first?', [['Mostly them', 3], ['It’s about even', 2], ['Mostly me', 1], ['We don’t text', 0]]],
+  ['How do they reply?', [['Quickly, with questions', 3], ['Slowly, but properly', 2], ['One word', 0], ['Only on stories', 1]]],
+  ['Do they remember small things you said?', [['All the time', 3], ['Sometimes', 2], ['Not that I’ve noticed', 0]]],
+  ['You’re both in a group. They…', [['End up next to me', 3], ['Talk to me a bit', 2], ['Treat me like everyone else', 1], ['Barely notice', 0]]],
+  ['Do they make plans with just you?', [['Yes, and they turn up', 3], ['They say “we should”', 1], ['Only in a group', 1], ['No', 0]]],
+  ['When you’re having a bad day, they…', [['Check on me', 3], ['Help if I ask', 2], ['Change the subject', 0], ['Wouldn’t know', 0]]],
+  ['Do their friends act funny around you?', [['Yes, very', 3], ['Maybe a bit', 2], ['No', 0], ['Haven’t met them', 1]]],
+];
+export const CRUSH_SAY = [
+  [15, 'Looks like yes', 'They’re putting in effort, and effort is the best sign there is. Ask them out. Keep it small: chai, one hour, this week.'],
+  [9, 'Could be', 'There’s something, but it might be friendliness. Suggest a plan with just the two of you and see if they make it happen.'],
+  [4, 'Hard to say', 'You’re doing most of the work. Stop texting first for a few days and see what they do.'],
+  [0, 'Probably not', 'That stings, but now you’re free to like someone who likes you back.'],
+];
+
+export const BIOS = [
+  ['funny', 'Will share my fries. Terms and conditions apply.'], ['funny', 'Looking for someone to send me reels at 1am and pretend it’s a personality.'], ['funny', '5’11 in shoes. Honest about the shoes.'], ['funny', 'My mother thinks I’m on LinkedIn.'], ['funny', 'Professional over-orderer. Need a partner for the leftovers.'],
+  ['sweet', 'I’ll remember how you take your chai.'], ['sweet', 'Looking for my favourite notification.'], ['sweet', 'Good listener. Better if there’s cake.'], ['sweet', 'Here for long walks and longer conversations.'], ['sweet', 'Soft heart, strong opinions on biryani.'],
+  ['short', 'Chai first, questions later.'], ['short', 'Mostly free on Sundays.'], ['short', 'Ask me about my last trek.'], ['short', 'Bad at bios. Good at dinner.'], ['short', 'Two truths and a lie? You go first.'],
+  ['real', 'Looking for something serious, with someone who doesn’t take themselves too seriously.'], ['real', 'I work hard, call my parents, and want someone to do nothing with.'], ['real', 'Done with small talk. Tell me what you’re excited about.'], ['real', 'New in the city. Show me your favourite place to eat.'], ['real', 'I reply. That’s it, that’s the bio.'],
+];
+
+export const VALENTINE = [
+  ['2027-02-07', 'Rose Day', 'One flower from the corner stall beats a bouquet they have to carry all day.'],
+  ['2027-02-08', 'Propose Day', 'It can be “will you get dinner with me?” Small counts.'],
+  ['2027-02-09', 'Chocolate Day', 'Buy the one they had as a kid, not the fancy box.'],
+  ['2027-02-10', 'Teddy Day', 'Not a teddy person? A photo of the nearest street dog works.'],
+  ['2027-02-11', 'Promise Day', 'Promise something you’ll do this week. Then do it.'],
+  ['2027-02-12', 'Hug Day', 'Ask first. Long distance? Send a voice note.'],
+  ['2027-02-13', 'Kiss Day', 'Only if you both want to. Forehead kisses count.'],
+  ['2027-02-14', 'Valentine’s Day', 'Go for breakfast. It’s cheaper, quieter and nobody else thinks of it.'],
+];
