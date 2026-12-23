@@ -142,7 +142,7 @@ if (quiz) {
   }
   function finish(v) {
     const V = VIBES[v]; intro.hidden = ask.hidden = true; res.hidden = false; quiz.style.background = V.color; $('header.top').style.setProperty('--head', V.color);
-    const h = $('.r-name', res); h.textContent = V.name; $('.r-line', res).textContent = V.line; $('.r-about', res).textContent = V.about; $('.r-date', res).textContent = V.date;
+    const h = $('.r-name', res); h.textContent = V.name; $('.r-you', res).textContent = `You’re ${V.name}.`; $('.r-line', res).textContent = V.line; $('.r-about', res).textContent = V.about; $('.r-date', res).textContent = V.date;
     $('.badges', res).replaceChildren(...Object.keys(BADGE).map(k => { const [label, lo, mid, hi] = BADGE[k], n = V.t[k]; return el('li', {}, el('span', { textContent: label }), el('b', { textContent: n > 5 ? hi : n < 5 ? lo : mid })); }));
     const name = $('#you', res); name.value = store.get('name', '');
     const link = () => { const n = cleanName(name.value); store.set('name', n); return `${base}quiz.html#v=${v}${n ? '&n=' + encodeURIComponent(n) : ''}`; };
