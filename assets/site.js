@@ -93,7 +93,8 @@ if (daily) {
   const now = new Date(), day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
   const [q, a, b] = DAILY[day % DAILY.length];
   const log = store.get('daily', {});
-  const streak = () => { let d = day in log ? day : day - 1, n = 0; while (d-- in log) n++; return n; };
+  // Counts answered days. One missed day in a row is forgiven, two end the streak.
+  const streak = () => { let d = day in log ? day : day - 1, n = 0, missed = 0; while (missed < 2) { if (d-- in log) { n++; missed = 0; } else missed++; } return n; };
   $('.big', daily).textContent = q;
   const btns = $$('.choice', daily), out = $('.after', daily);
   btns.forEach((x, i) => { x.textContent = [a, b][i]; x.onclick = () => { log[day] = i; store.set('daily', log); show(); }; });
@@ -102,7 +103,7 @@ if (daily) {
     btns.forEach((x, i) => x.setAttribute('aria-pressed', log[day] === i));
     out.hidden = !done;
     if (done) {
-      $('.streak', daily).textContent = n > 1 ? `${n} days in a row. Next question at midnight.` : 'That’s day one. Next question at midnight.';
+      $('.streak', daily).textContent = n > 1 ? `${n} days and counting. Miss one and you keep your streak.` : 'That’s day one. Next question at midnight.';
       const text = `${q} I said “${[a, b][log[day]]}”. What about you?`;
       $('.ask', daily).onclick = () => share(text, base + 'daily.html'); $('.wa', daily).href = whatsapp(text, base + 'daily.html');
     }
