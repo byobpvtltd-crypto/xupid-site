@@ -55,3 +55,14 @@ export const VALENTINE = [
   ['2027-02-13', 'Kiss Day', 'Only if you both want to. Forehead kisses count.'],
   ['2027-02-14', 'Valentine’s Day', 'Go for breakfast. It’s cheaper, quieter and nobody else thinks of it.'],
 ];
+
+// Couple quiz: both people answer about the two of them, on one phone.
+export const COUPLE = ['Who falls asleep first during a movie?', 'Who says sorry first?', 'Who takes longer to get ready?', 'Who’s more likely to get you both lost?', 'Who spends more on food?', 'Who made the first move?', 'Who’s the bigger drama queen?', 'Who’d survive longer without their phone?'];
+export const COUPLE_SAY = [[8, 'Same brain, two bodies.'], [6, 'You’ve been paying attention.'], [4, 'You agree on the important stuff. Probably.'], [0, 'Are you two in the same relationship?']];
+export const ASK = [
+  ['Easy', ['What’s the best thing that happened to you this week?', 'What did you think of me the first time we met?', 'Which of my friends do you like the most?', 'What song makes you think of me?', 'What do I do that always makes you laugh?']],
+  ['Flirty', ['When did you know you liked me?', 'What should I wear on our next date?', 'What’s one thing you’ve been too shy to tell me?', 'Where would you like our next kiss to be?', 'Which photo of me do you look at the most?']],
+  ['Deep', ['What makes you feel loved, on an ordinary day?', 'What’s something you’re scared to ask me for?', 'What did your parents teach you about love, good or bad?', 'What do you need when you’re upset: space or a hug?', 'What would you like us to do differently?']],
+  ['The future', ['Which city would you live in with me?', 'How do you want us to handle money?', 'Do you want kids? No wrong answer.', 'How involved should our families be?', 'What does a good Tuesday look like when we’re 60?']],
+  ['Long distance', ['What’s the hardest hour of the day without me?', 'Do you prefer a long call or lots of small ones?', 'What’s the first thing we’ll eat when we meet?', 'What do you miss that I wouldn’t guess?', 'When are we meeting next? Pick a date.']],
+];

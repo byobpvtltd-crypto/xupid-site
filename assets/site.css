@@ -79,3 +79,7 @@ footer{background:var(--jamun);color:#fff;padding:64px var(--pad) 110px}.foot{di
 .cupid{aspect-ratio:4/5;width:100%;background:var(--plum);-webkit-mask:var(--pose) center/contain no-repeat;mask:var(--pose) center/contain no-repeat}.plum .cupid,.dark .cupid{background:#fff}
 .aiming{--pose:url(/assets/cupid-aiming.png)}.flying{--pose:url(/assets/cupid-flying.png)}.searching{--pose:url(/assets/cupid-searching.png)}.unlocking{--pose:url(/assets/cupid-unlocking.png)}
 @media(prefers-reduced-motion:no-preference){.cupid{animation:hover 1.7s ease-in-out 4 alternate}@keyframes hover{to{transform:translateY(-3%)}}}
+.photo{margin:0}.photo img{display:block;width:100%;height:auto;border-radius:32px}.photo figcaption{font-size:.95rem;margin-top:10px}.g-cupid{width:min(260px,60%);margin:auto}
+.spots{list-style:none;padding:0;margin:0 0 10px}.spots li{display:grid;grid-template-columns:1fr auto;gap:4px 20px;padding:18px 0;margin:0!important;border-bottom:2px solid var(--blush)}.spots h3{margin:0}.spots b{color:var(--plum)}.spots p{grid-column:1/-1;margin:0}
+.guide table{width:100%;border-collapse:collapse;margin:0 0 20px}.guide th,.guide td{text-align:left;vertical-align:top;padding:14px 12px 14px 0;border-bottom:2px solid var(--blush)}
+@media(max-width:900px){.g-cupid{display:none}.spots li{grid-template-columns:1fr}.guide th,.guide td{font-size:1rem;padding-right:10px}}

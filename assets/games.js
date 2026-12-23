@@ -1,4 +1,4 @@
-import { KNOW, KNOW_SAY, FLAMES, CRUSH, CRUSH_SAY, VALENTINE } from './games-data.js';
+import { COUPLE, COUPLE_SAY, KNOW, KNOW_SAY, FLAMES, CRUSH, CRUSH_SAY, VALENTINE } from './games-data.js';
 
 export function games({ $, $$, el, store, share, whatsapp, base, cleanName, wait, toast }) {
   const hash = new URLSearchParams(location.hash.slice(1));
@@ -83,6 +83,25 @@ export function games({ $, $$, el, store, share, whatsapp, base, cleanName, wait
       send(result, () => `Does my crush like me? I got “${h}”. Try yours:`, () => base + 'does-my-crush-like-me.html'); go($('.r', cr));
     }, () => { intro.hidden = false; }); };
     $('.go', cr).onclick = start; $('.redo', cr).onclick = start;
+  }
+
+  /* Couple quiz: two people, one phone. Nothing is saved. */
+  const co = $('#couple');
+  if (co) {
+    const [intro, pass, asking, result] = ['.intro', '.pass', '.asking', '.result'].map(s => $(s, co)), show = n => [intro, pass, asking, result].forEach(x => x.hidden = x !== n);
+    const [a, b] = $$('input', co);
+    intro.onsubmit = e => {
+      e.preventDefault(); const names = [cleanName(a.value), cleanName(b.value)], bad = !names[0] || !names[1] || names[0].toLowerCase() === names[1].toLowerCase();
+      $('.need', co).hidden = !bad; if (bad) return;
+      const turn = (n, done) => { show(pass); $('.p-name', co).textContent = `${names[n]}, you’re up`; go($('.p-name', co)); $('.ready', co).onclick = () => { show(asking); ask(asking, COUPLE.map(q => [q, names]), done, () => turn(n, done)); }; };
+      turn(0, one => turn(1, two => {
+        const same = one.filter((p, i) => p === two[i]).length; show(result);
+        $('.score', result).textContent = `${same}/${COUPLE.length}`; $('.say-it', result).textContent = COUPLE_SAY.find(([min]) => same >= min)[1];
+        $('.review', result).replaceChildren(...COUPLE.map((q, i) => el('li', { className: one[i] === two[i] ? 'yes' : 'no' }, el('span', { textContent: q }), el('b', { textContent: one[i] === two[i] ? names[one[i]] : 'You don’t agree' }), el('small', { textContent: one[i] === two[i] ? 'You both said so' : `${names[0]} said ${names[one[i]]}. ${names[1]} said ${names[two[i]]}.` }))));
+        send(result, () => `We agreed on ${same}/${COUPLE.length} in the couple quiz. Beat us:`, () => base + 'couple-quiz.html'); go($('.score', result));
+      }));
+    };
+    $('.redo', result).onclick = () => { show(intro); go($('h1', intro)); };
   }
 
   /* Valentine Week countdown, in local time */
