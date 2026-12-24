@@ -1,6 +1,26 @@
 {
   "redirects": [
-    { "source": "/wrapped", "destination": "/dating-wrapped.html", "permanent": false },
-    { "source": "/:path(.*)", "has": [{ "type": "host", "value": "www.xupid.in" }], "destination": "https://xupid.in/:path", "permanent": true }
+    {
+      "source": "/wrapped",
+      "destination": "/dating-wrapped.html",
+      "permanent": false
+    },
+    {
+      "source": "/:path(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.xupid.in"
+        }
+      ],
+      "destination": "https://xupid.in/:path",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/join",
+      "destination": "/join.html"
+    }
   ]
 }

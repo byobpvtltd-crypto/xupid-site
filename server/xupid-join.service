@@ -1,0 +1,18 @@
+[Unit]
+Description=xupid.in waitlist (localhost only)
+After=network.target
+[Service]
+ExecStart=/usr/bin/python3 /opt/xupid-site/join.py /var/lib/xupid-join 8098
+DynamicUser=yes
+StateDirectory=xupid-join
+StateDirectoryMode=0700
+UMask=0077
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+MemoryMax=96M
+Restart=always
+RestartSec=3
+[Install]
+WantedBy=multi-user.target

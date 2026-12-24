@@ -230,6 +230,25 @@ if (inst) {
   };
 }
 
+/* Waitlist */
+const join = $('#join');
+if (join) {
+  const f = $('form', join), box = $('input', join), oops = $('.oops', join), go = $('button', f);
+  const done = () => { $('.ask-in', join).hidden = true; $('.is-in', join).hidden = false; $('.is-in h2', join).focus(); };
+  if (location.search === '?in') done();
+  if (location.search === '?check') oops.textContent = 'Check that number or email.';
+  f.onsubmit = async e => {
+    e.preventDefault();
+    if (go.disabled) return;
+    oops.textContent = ''; go.disabled = true;
+    let code = 0;
+    try { code = (await fetch('/join-list', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contact: box.value }) })).status; } catch {}
+    go.disabled = false;
+    if (code === 200) return done();
+    oops.textContent = code === 400 ? 'Check that number or email.' : 'That didn’t save. Try again in a minute.'; box.focus();
+  };
+}
+
 /* Contact form opens the visitor's own email app */
 const cf = $('#contact-form');
 if (cf) cf.onsubmit = e => { e.preventDefault(); const d = new FormData(cf); location.href = `mailto:${cf.dataset.to}?subject=${encodeURIComponent(d.get('topic'))}&body=${encodeURIComponent(d.get('message'))}`; };
