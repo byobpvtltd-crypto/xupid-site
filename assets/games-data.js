@@ -74,3 +74,24 @@ export const DARES = {
   couple: [['What did you tell your friends about me after we met?', 'When did you first want to kiss me?', 'What’s something I do that you secretly love?', 'What were you most nervous about on our first date?', 'Which of my habits took some getting used to?', 'What’s a memory of us you replay?', 'What do you wish I asked you more often?', 'What’s one thing we should do again?', 'When did you last feel proud of me?', 'What would you change about our weekends?', 'What’s the sweetest thing I’ve done for you?', 'What are you looking forward to with us?'],
     ['Send me the first photo you ever saved of me.', 'Slow dance with me for one full song.', 'Give me a two-minute shoulder rub.', 'Describe me in three words, no thinking.', 'Recreate our first photo together.', 'Plan our next date in 60 seconds, out loud.', 'Write me a two-line poem right now.', 'Let me pick your outfit tomorrow.', 'Look into my eyes for a minute without laughing.', 'Do your best impression of me.', 'Leave me a voice note to open tomorrow.', 'Feed me the next thing we eat.']],
 };
+
+// Dating wrapped: [key, question, answers, label on the card]
+export const WRAP = [
+  ['w26-dates', 'How many first dates in 2026?', ['None', '1 or 2', '3 to 5', 'More than 5'], 'First dates'],
+  ['w26-crush', 'How many crushes?', ['Zero, very peaceful', 'One, very serious', 'Two or three', 'Lost count'], 'Crushes'],
+  ['w26-talk', 'Longest talking stage?', ['Never had one', 'A few weeks', 'A few months', 'Still in it'], 'Longest talking stage'],
+  ['w26-ghost', 'Any ghosting?', ['Got ghosted', 'Did the ghosting', 'Both, sorry', 'None at all'], 'Ghosting'],
+  ['w26-food', 'What got you through it?', ['Chai', 'Momos', 'Biryani', 'Maggi at 2am'], 'Powered by'],
+  ['w26-next', 'What’s the plan for 2027?', ['Texting first', 'No more “hey”', 'Fewer dates, better ones', 'Meeting my person'], 'In 2027'],
+];
+// The first rule that fits names your year.
+export const WRAP_SAY = [
+  [p => p[2] === 3, 'Still just talking', 'Someone has to say it first. It might be you.'],
+  [p => p[0] === 3, 'Booked and busy', 'The café staff know your order. And your type.'],
+  [p => p[3] === 0, 'Left on seen', 'Their loss. You had good stories.'],
+  [p => p[3] === 1, 'The vanishing act', 'New year, new habit: say bye properly.'],
+  [p => p[1] === 3, 'Hopeless romantic', 'So many crushes, so little time.'],
+  [p => p[1] === 1, 'One-crush loyalist', 'You don’t do backup plans.'],
+  [p => p[0] === 0, 'Main character, solo', 'Zero dates. Great sleep.'],
+  [() => true, 'Taking it slow', 'No rush. Good things take chai.'],
+];

@@ -1,0 +1,16 @@
+[Unit]
+Description=xupid.in anonymous answer counts (localhost only)
+After=network.target
+[Service]
+ExecStart=/usr/bin/python3 /opt/xupid-site/count.py /opt/xupid-site/www/assets/count-keys.json /var/lib/xupid-count 8097
+DynamicUser=yes
+StateDirectory=xupid-count
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+MemoryMax=96M
+Restart=always
+RestartSec=3
+[Install]
+WantedBy=multi-user.target

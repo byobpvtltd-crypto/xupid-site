@@ -1,6 +1,6 @@
-import { COUPLE, COUPLE_SAY, DARES, KNOW, KNOW_SAY, FLAMES, CRUSH, CRUSH_SAY, VALENTINE } from './games-data.js';
+import { COUPLE, COUPLE_SAY, DARES, KNOW, KNOW_SAY, FLAMES, CRUSH, CRUSH_SAY, VALENTINE, WRAP, WRAP_SAY } from './games-data.js';
 
-export function games({ $, $$, el, store, share, whatsapp, base, cleanName, wait, toast }) {
+export function games({ $, $$, el, store, share, whatsapp, base, cleanName, wait, toast, counted, agree, savePng }) {
   const hash = new URLSearchParams(location.hash.slice(1));
   const send = (root, text, url) => { $('.ask', root).onclick = () => share(text(), url()); const wa = $('.wa', root); wa.href = whatsapp(text(), url()); };
   const go = n => { scrollTo({ top: 0 }); n.setAttribute('tabindex', '-1'); n.focus({ preventScroll: true }); };
@@ -132,6 +132,31 @@ export function games({ $, $$, el, store, share, whatsapp, base, cleanName, wait
     $$('[data-who]', td).forEach(b => b.onclick = () => { who = b.dataset.who; $$('[data-who]', td).forEach(x => x.setAttribute('aria-pressed', x === b)); $('.kind', td).textContent = 'Pass the phone, then pick.'; $('.big', td).textContent = 'Ready?'; });
     $$('[data-pick]', td).forEach(b => b.onclick = () => { const k = +b.dataset.pick, id = who + k; if (!piles[id]?.length) piles[id] = [...DARES[who][k]]; const pile = piles[id]; $('.kind', td).textContent = k ? 'Dare' : 'Truth'; $('.big', td).textContent = pile.splice(Math.floor(Math.random() * pile.length), 1)[0]; });
     $('.ask', td).onclick = () => share('Truth or dare?', base + 'truth-or-dare.html');
+  }
+
+  /* Dating wrapped: six taps, then a story card */
+  const wr = $('#wrapped');
+  if (wr) {
+    const asking = $('.asking', wr), out = $('.result', wr), intro = $('.intro', wr);
+    const start = () => { intro.hidden = out.hidden = true; ask(asking, WRAP.map(w => [w[1], w[2]]), done, () => { asking.hidden = true; intro.hidden = false; }); };
+    async function draw(p, title) {
+      const c = $('canvas', wr), x = c.getContext('2d'); await Promise.all([document.fonts.load('100px "DM Serif Display"'), document.fonts.load('600 50px Figtree')]);
+      const fit = (t, size, font, max) => { do x.font = font(size -= 2); while (x.measureText(t).width > max); }, serif = s => `${s}px "DM Serif Display"`, sans = s => `600 ${s}px Figtree`;
+      x.fillStyle = '#6D2963'; x.fillRect(0, 0, 1080, 1920); x.textAlign = 'left'; x.fillStyle = '#EBCFE6'; x.font = sans(50); x.fillText('My 2026 dating wrapped', 90, 260);
+      x.fillStyle = '#fff'; const words = title.split(' '), cut = title.length > 13 ? Math.ceil(words.length / 2) : words.length, rows = [words.slice(0, cut), words.slice(cut)].map(w => w.join(' ')).filter(Boolean);
+      rows.forEach((t, i) => { fit(t, 172, serif, 900); x.fillText(t, 90, 430 + i * 160); });
+      WRAP.forEach(([, , a, label], i) => { const y = 760 + i * 150; x.fillStyle = '#EBCFE6'; x.font = sans(38); x.fillText(label, 90, y); x.fillStyle = '#fff'; fit(a[p[i]], 64, sans, 900); x.fillText(a[p[i]], 90, y + 66); });
+      x.fillStyle = '#FF9AA8'; x.fillRect(0, 1690, 1080, 230); x.fillStyle = '#2A0F26'; x.font = sans(44); x.fillText('Make yours', 90, 1780); x.font = serif(76); x.fillText('xupid.in/wrapped', 90, 1856);
+      c.setAttribute('aria-label', `Your story card. ${title}. ${WRAP.map((w, i) => `${w[3]}: ${w[2][p[i]]}`).join('. ')}.`);
+    }
+    function done(p) {
+      const [, title, line] = WRAP_SAY.find(r => r[0](p)); out.hidden = false; $('h2', out).textContent = title; $('.line', out).textContent = line; $('.votes', out).textContent = '';
+      const told = r => { const t = agree(r['w26-dates'], p[0]); $('.votes', out).textContent = t && 'First dates: ' + t; };
+      if (store.get('w26')) counted(['w26-dates'], true).then(told); else { store.set('w26', 1); counted(WRAP.map((w, i) => [w[0], p[i]])).then(told); }
+      const ready = draw(p, title); $('.save', out).onclick = async () => { await ready; savePng($('canvas', wr), 'my-dating-wrapped-2026'); };
+      send(out, () => `My 2026 in dating: “${title}”. Make yours:`, () => base + 'dating-wrapped.html'); go($('h2', out));
+    }
+    $('.go', wr).onclick = start; $('.redo', out).onclick = start;
   }
 
   /* Valentine Week countdown, in local time */

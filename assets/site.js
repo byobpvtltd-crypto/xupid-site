@@ -1,4 +1,4 @@
-import { VIBES, QUIZ, DAILY, DATES, ICE, TRAITS, matchScore } from './data.js';
+import { VIBES, QUIZ, DAILY, DATES, ICE, TRAITS, matchScore, slug } from './data.js';
 import { games } from './games.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -29,6 +29,18 @@ async function share(text, url) {
   copy(`${text} ${url}`, 'Link copied. Paste it anywhere.');
 }
 const whatsapp = (text, url) => `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`;
+/* Anonymous totals. Only counted on the real site, once per question per browser, and never by automated browsers. */
+const counted = async (picks, look) => {
+  if (location.hostname !== 'xupid.in' || (navigator.webdriver && !look)) return {};
+  try { const r = await fetch('/count' + (look ? '?k=' + picks.join() : ''), look ? {} : { method: 'POST', body: JSON.stringify(picks), keepalive: true }); return r.ok ? await r.json() : {}; } catch { return {}; }
+};
+// Says nothing until enough people have answered to mean something.
+const agree = (row, i) => { const n = (row || []).reduce((a, b) => a + b, 0); return n < 50 ? '' : `${Math.round(row[i] / n * 100)}% picked the same, out of ${n.toLocaleString('en-IN')} answers.`; };
+async function savePng(c, name) {
+  const blob = await new Promise(r => c.toBlob(r, 'image/png')), file = new File([blob], `${name}.png`, { type: 'image/png' });
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = el('a', { href: URL.createObjectURL(blob), download: file.name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Story card saved');
+}
 const pickNew = (list, last) => { if (list.length < 2) return list[0]; let x; do x = list[Math.floor(Math.random() * list.length)]; while (x === last); return x; };
 
 /* Menu and sticky bar */
@@ -98,11 +110,13 @@ if (daily) {
   const streak = () => { let d = day in log ? day : day - 1, n = 0, missed = 0; while (missed < 2) { if (d-- in log) { n++; missed = 0; } else missed++; } return n; };
   $('.big', daily).textContent = q;
   const btns = $$('.choice', daily), out = $('.after', daily);
-  btns.forEach((x, i) => { x.textContent = [a, b][i]; x.onclick = () => { log[day] = i; store.set('daily', log); show(); }; });
+  btns.forEach((x, i) => { x.textContent = [a, b][i]; x.onclick = () => { const first = !(day in log); log[day] = i; store.set('daily', log); show(); if (first) counted([[slug(q), i]]).then(votes); }; });
+  let row; const votes = r => { row = r[slug(q)] || row; $('.votes', daily).textContent = day in log ? agree(row, log[day]) : ''; };
   function show() {
     const done = day in log, n = streak();
     btns.forEach((x, i) => x.setAttribute('aria-pressed', log[day] === i));
     out.hidden = !done;
+    votes({});
     if (done) {
       $('.streak', daily).textContent = n > 1 ? `${n} days and counting. Miss one and you keep your streak.` : 'That’s day one. Next question at midnight.';
       const text = `${q} I said “${[a, b][log[day]]}”. What about you?`;
@@ -111,7 +125,7 @@ if (daily) {
     const w = $('.week', daily);
     if (w) w.replaceChildren(...Array.from({ length: 7 }, (_, i) => { const d = day - 6 + i, on = d in log; const li = el('li', { className: on ? 'on' : '', textContent: new Date(d * 864e5).toLocaleDateString('en-IN', { weekday: 'narrow', timeZone: 'UTC' }) }); li.setAttribute('aria-label', new Date(d * 864e5).toLocaleDateString('en-IN', { weekday: 'long', timeZone: 'UTC' }) + (on ? ', answered' : ', not answered')); return li; }));
   }
-  show();
+  show(); if (day in log) counted([slug(q)], true).then(votes);
 }
 
 /* Quiz */
@@ -134,7 +148,7 @@ if (quiz) {
     const i = picks.length;
     if (i === QUIZ.length) {
       const n = {}; picks.forEach((v, k) => n[v] = (n[v] || 0) + 1 + k / 100); // later answers break ties
-      const v = Object.keys(n).sort((x, y) => n[y] - n[x])[0]; store.set('vibe', v); return finish(v);
+      const v = Object.keys(n).sort((x, y) => n[y] - n[x])[0]; store.set('vibe', v); if (!store.get('vibeCounted')) { store.set('vibeCounted', 1); counted([['vibe', Object.keys(VIBES).indexOf(v)]]); } return finish(v);
     }
     ask.hidden = false; $('.bar i', ask).style.width = `${(i + 1) / (QUIZ.length + 1) * 100}%`;
     $('.count', ask).textContent = `Question ${i + 1} of ${QUIZ.length}`;
@@ -165,9 +179,7 @@ if (quiz) {
     const img = new Image(); img.src = '/assets/cupid-aiming.png'; await img.decode();
     const t = el('canvas', { width: 610, height: 768 }), y = t.getContext('2d'); y.drawImage(img, 0, 0, 610, 768); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#fff'; y.fillRect(0, 0, 610, 768); x.drawImage(t, 235, 710);
     x.font = '600 58px Figtree'; x.fillText('What’s yours?', 540, 1640); x.font = '130px "DM Serif Display"'; x.fillText('xupid.in', 540, 1790);
-    const blob = await new Promise(r => c.toBlob(r, 'image/png')), file = new File([blob], `xupid-${v}.png`, { type: 'image/png' });
-    if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-    const a = el('a', { href: URL.createObjectURL(blob), download: file.name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Story card saved');
+    await savePng(c, `xupid-${v}`);
   }
 }
 
@@ -222,4 +234,4 @@ if (inst) {
 const cf = $('#contact-form');
 if (cf) cf.onsubmit = e => { e.preventDefault(); const d = new FormData(cf); location.href = `mailto:${cf.dataset.to}?subject=${encodeURIComponent(d.get('topic'))}&body=${encodeURIComponent(d.get('message'))}`; };
 
-games({ $, $$, el, store, share, whatsapp, base, cleanName, wait, toast });
+games({ $, $$, el, store, share, whatsapp, base, cleanName, wait, toast, counted, agree, savePng });
