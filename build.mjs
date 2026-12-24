@@ -1,5 +1,6 @@
 // Builds every page into this folder. Run: node build.mjs
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { GUIDES as GUIDES1 } from './src/guides.mjs';
 import { GUIDES2, PHOTOS, CREDITS } from './src/guides2.mjs';
 import { ASK, BIOS, DARES, FLAMES, VALENTINE, WRAP } from './assets/games-data.js';
@@ -13,6 +14,9 @@ const esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, 
 const css = '?v=' + Date.now().toString(36);
 const GUIDES = [...GUIDES1.map(g => ({ ...g, kind: 'dating', photo: PHOTOS[g.file]?.[0], alt: PHOTOS[g.file]?.[1] })), ...GUIDES2];
 const pages = [];
+// The sitemap tells search engines the day a page's own words last changed, not every rebuild.
+const mod = existsSync('src/lastmod.json') ? JSON.parse(readFileSync('src/lastmod.json', 'utf8')) : {}, today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+const changed = (f, text) => { const h = createHash('sha1').update(text).digest('hex').slice(0, 12); if (mod[f]?.[0] !== h) mod[f] = [h, today]; };
 const NAV = [['quiz.html', 'Vibe quiz'], ['games.html', 'Games'], ['date-ideas.html', 'Date ideas'], ['safety.html', 'Safety']];
 
 // Tells search engines that Xupid is a brand name, not a misspelling.
@@ -21,15 +25,16 @@ const brand = { '@context': 'https://schema.org', '@graph': [
   { '@type': 'Organization', '@id': `${C.siteUrl}/#org`, name: 'Xupid', url: `${C.siteUrl}/`, logo: `${C.siteUrl}/assets/icon-512.png`, description: 'Xupid is a dating app made in Pune, with no swiping, for adults in India.', areaServed: 'IN', foundingLocation: 'Pune, India', sameAs: [C.instagramUrl].filter(Boolean) },
 ] };
 
-function page(file, title, desc, body, { head = '#fff', index = true, bar = true, ld = null, og = 'og.png?v=3' } = {}) {
+function page(file, title, desc, body, { head = '#fff', index = true, bar = true, ld = null, og = 'og.png?v=3', alt = null } = {}) {
   pages.push([file, index, title.replace(/ \| Xupid$/, '')]);
+  changed(file, title + desc + body);
   const url = `${C.siteUrl}/${file === 'index.html' ? '' : file}`;
   writeFileSync(file, `<!doctype html>
 <html lang="en-IN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
-${index ? `<link rel="canonical" href="${url}"><meta name="robots" content="max-image-preview:large">${file === 'index.html' ? '<meta name="msvalidate.01" content="9C7FF30B345CA6AC930DCD67EB39A45D">' : ''}` : '<meta name="robots" content="noindex">'}
+${index ? `<link rel="canonical" href="${url}">${(alt || []).map(([l, f]) => `<link rel="alternate" hreflang="${l}" href="${C.siteUrl}/${f}">`).join('')}<meta name="robots" content="max-image-preview:large">${file === 'index.html' ? '<meta name="msvalidate.01" content="9C7FF30B345CA6AC930DCD67EB39A45D">' : ''}` : '<meta name="robots" content="noindex">'}
 <meta property="og:type" content="website"><meta property="og:site_name" content="Xupid"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${C.siteUrl}/assets/${og}"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="${head}"><link rel="icon" href="/assets/favicon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/assets/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,7 +59,7 @@ const cta = (h = 'Your person is out there somewhere', p = 'Let’s go find them
 const dailyBox = week => `<div class="panel" id="daily"><p class="big" role="heading" aria-level="2"></p><div class="choices"><button class="choice"></button><button class="choice"></button></div><div class="after" hidden><p class="votes lead" role="status" style="margin:20px 0 0;font-weight:700"></p><p class="streak lead" role="status" style="margin-top:20px"></p><div class="row"><button class="btn ask">Ask a friend</button><a class="btn line wa" target="_blank" rel="noopener">Send on WhatsApp</a></div></div>${week ? '<h3 style="margin-top:34px">Your week</h3><ul class="week"></ul><p class="fine">We count answers, never who gave them. <a href="privacy.html">Privacy</a></p>' : ''}</div>`;
 const versusBox = `<div class="versus" hidden style="margin-top:30px"><p class="v-who" style="font-weight:700"></p><p class="score" role="status"></p><h3>What clicks</h3><p class="v-same"></p><h3>What to watch</h3><p class="v-diff"></p><h3>Your first date</h3><p class="v-date"></p></div>`;
 const faqs = [
-  ['What is Xupid?', 'Xupid is a dating app made in Pune, for adults anywhere in India. There’s no swiping: you chat with your bestie, then get introduced to people who fit.'],
+  ['What is Xupid?', 'Xupid is a <a href="dating-app-in-pune.html">dating app made in Pune</a>, for adults anywhere in India. There’s no swiping: you chat with your bestie, then get introduced to people who fit.'],
   ['Is this another swiping app?', 'No. You chat with your bestie, then you’re introduced to people who fit, with the reason why.'],
   ['Who’s the bestie?', 'Your friend inside the app. It isn’t a person, and it’ll tell you that if you ask. It chats, remembers and works out who you’d get along with.'],
   ['Can a match read my bestie chats?', 'Never. Matches see your profile and why you were introduced, not your conversations.'],
@@ -135,13 +140,13 @@ const card = g => `<li><a class="${g.tone}" href="${g.file}"><h2>${g.card}</h2><
 const picture = g => !g.photo ? `<div class="g-cupid">${cupid('aiming')}</div>` : `<figure class="photo"><picture><source srcset="/assets/photo/${g.photo}-s.webp" media="(max-width:900px)"><img src="/assets/photo/${g.photo}.jpg" alt="${esc(g.alt)}" width="1280" height="720"></picture>${CREDITS[g.photo] ? (([who, src, lic, url]) => `<figcaption>Photo: <a href="${src}" rel="noopener">${who}</a>, <a href="${url}" rel="noopener">${lic}</a>, cropped</figcaption>`)(CREDITS[g.photo]) : ''}</figure>`;
 GUIDES.forEach((g, i) => {
   const url = `${C.siteUrl}/${g.file}`, rest = [...GUIDES.slice(i + 1), ...GUIDES.slice(0, i)], more = [...rest.filter(x => x.kind === g.kind), ...rest.filter(x => x.kind !== g.kind)].slice(0, 3), og = g.photo ? `photo/${g.photo}.jpg` : 'og.png?v=3', L = g.lang ? ` lang="${g.lang}"` : '';
-  page(g.file, `${g.title} | Xupid`, g.desc, `<section class="${g.tone} page-head guide-head"${L}><div class="two"><div><nav class="crumbs" aria-label="You are here"><a href="guides.html">Dating guides</a></nav><h1>${g.h1}</h1><p class="lead answer">${g.answer}</p></div>${picture(g)}</div></section><section><div class="prose guide"${L}>${g.body}<p class="row" style="margin-top:36px"><a class="btn" href="${g.next[0]}">${g.next[1]}</a></p></div></section><section class="blush"><h2>Read next</h2><ul class="guides">${more.map(card).join('').replace(/h2>/g, 'h3>')}</ul></section>${cta()}`, { head: g.head, og, ld: { '@context': 'https://schema.org', '@graph': [
+  page(g.file, `${g.title} | Xupid`, g.desc, `<section class="${g.tone} page-head guide-head"${L}><div class="two"><div><nav class="crumbs" aria-label="You are here"><a href="guides.html">Dating guides</a></nav><h1>${g.h1}</h1><p class="lead answer">${g.answer}</p></div>${picture(g)}</div></section><section><div class="prose guide"${L}>${g.body}<p class="row" style="margin-top:36px"><a class="btn" href="${g.next[0]}">${g.next[1]}</a></p></div></section><section class="blush"><h2>Read next</h2><ul class="guides">${more.map(card).join('').replace(/h2>/g, 'h3>')}</ul></section>${cta()}`, { head: g.head, og, alt: g.lang2 && [['en-IN', g.lang ? g.lang2 : g.file], ['mr', g.lang ? g.file : g.lang2]], ld: { '@context': 'https://schema.org', '@graph': [
     { '@type': 'Article', headline: g.title, description: g.desc, url, mainEntityOfPage: url, inLanguage: g.lang || 'en-IN', datePublished: '2026-12-24', image: `${C.siteUrl}/assets/${og}`, author: { '@type': 'Organization', name: 'Xupid', url: `${C.siteUrl}/` }, publisher: { '@id': `${C.siteUrl}/#org` } },
     ...(g.data ? [{ '@type': 'Dataset', name: g.h1, description: g.desc, url, dateModified: '2026-12-24', isAccessibleForFree: true, creator: { '@id': `${C.siteUrl}/#org` }, distribution: { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: `${C.siteUrl}/${g.data}` } }] : []),
     { '@type': 'BreadcrumbList', itemListElement: [['Dating guides', `${C.siteUrl}/guides.html`], [g.h1, url]].map(([name, item], n) => ({ '@type': 'ListItem', position: n + 1, name, item })) }] } });
 });
 const shelf = (h, kind, tone = '') => `<section${tone ? ` class="${tone}"` : ''}><h2>${h}</h2><ul class="guides">${GUIDES.filter(g => g.kind === kind).map(card).join('').replace(/h2>/g, 'h3>')}</ul></section>`;
-page('guides.html', 'Dating guides for India: straight answers | Xupid', 'Short, honest answers about dating in India: city date ideas, first messages, fake profiles, free apps and scams.', `<section class="plum page-head"><h1>Asking for a friend</h1><p class="lead">Dating questions, answered fast.</p></section>${shelf('Dating, sorted', 'dating')}${shelf('Dates in your city', 'city', 'blush')}${shelf('Picking an app', 'app')}${shelf('Hinglish mein', 'hinglish', 'blush')}${cta()}`, { head: '#6D2963' });
+page('guides.html', 'Dating guides for India: straight answers | Xupid', 'Short, honest answers about dating in India: city date ideas, first messages, fake profiles, free apps and scams.', `<section class="plum page-head"><h1>Asking for a friend</h1><p class="lead">Dating questions, answered fast.</p></section>${shelf('Dating, sorted', 'dating')}${shelf('Dates in your city', 'city', 'blush')}${shelf('Picking an app', 'app')}${shelf('Hinglish mein', 'hinglish', 'blush')}${shelf('मराठीत', 'marathi')}${cta()}`, { head: '#6D2963' });
 const get = `<div class="next solo"><div><h3>Skip the guessing. Meet people who fit.</h3><p>Xupid is a dating app with no swiping. For adults, 18 and over.</p><a class="btn" href="download.html">Get Xupid</a></div></div>`;
 const asking = `<div class="asking" hidden><p class="count fine" style="margin-bottom:8px"></p><div class="bar"><i></i></div><h2 class="big" tabindex="-1"></h2><div class="choices"></div><button type="button" class="btn small line back" style="margin-top:22px">Back</button></div>`;
 const sendRow = (label, extra = '') => `<div class="row"><button type="button" class="btn hot ask">${label}</button><a class="btn line wa" target="_blank" rel="noopener">Send on WhatsApp</a>${extra}</div>`;
@@ -192,7 +197,8 @@ page('404.html', 'Page not found | Xupid', 'This page doesn’t exist.', `<secti
 
 writeFileSync('src/og.html', `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Figtree:wght@600&display=swap"><body style="margin:0;width:1200px;height:630px;background:#6D2963;color:#fff;position:relative;overflow:hidden"><div style="position:absolute;left:70px;top:50%;transform:translateY(-50%);white-space:nowrap;font:72px/1.2 'DM Serif Display'">Just talk.<br>Get understood.<br>Meet your person.</div><div style="position:absolute;right:60px;bottom:40px;font:600 34px Figtree">xupid.in</div><img src="/assets/cupid-aiming.png" style="position:absolute;right:90px;top:50px;height:470px;filter:brightness(0) invert(1)"></body>`);
 writeFileSync('manifest.webmanifest', JSON.stringify({ name: 'Xupid', short_name: 'Xupid', description: 'Vibe quiz, daily question and date ideas from Xupid.', start_url: '/daily.html', scope: '/', display: 'standalone', background_color: '#EBCFE6', theme_color: '#EBCFE6', icons: [192, 512].map(s => ({ src: `/assets/icon-${s}.png`, sizes: `${s}x${s}`, type: 'image/png', purpose: 'any' })) }, null, 1));
-writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.filter(p => p[1]).map(([f]) => `<url><loc>${C.siteUrl}/${f === 'index.html' ? '' : f}</loc></url>`).join('')}</urlset>`);
+writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.filter(p => p[1]).map(([f]) => `<url><loc>${C.siteUrl}/${f === 'index.html' ? '' : f}</loc><lastmod>${mod[f][1]}</lastmod></url>`).join('')}</urlset>`);
+writeFileSync('src/lastmod.json', JSON.stringify(mod, null, 1));
 writeFileSync('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${C.siteUrl}/sitemap.xml\n`);
 console.log(pages.length, 'pages built');
 writeFileSync('assets/count-keys.json', JSON.stringify(Object.fromEntries([...DAILY.map(d => [slug(d[0]), 2]), ...WRAP.map(w => [w[0], w[2].length]), ['vibe', Object.keys(VIBES).length]])));

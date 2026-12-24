@@ -85,3 +85,5 @@ footer{background:var(--jamun);color:#fff;padding:64px var(--pad) 110px}.foot{di
 @media(max-width:900px){.g-cupid{display:none}.spots li{grid-template-columns:1fr}.guide th,.guide td{font-size:1rem;padding-right:10px}}
 #days .score{font-size:clamp(3rem,13vw,5.4rem);line-height:1.05}#days .long{margin-top:14px}
 .sides{margin:0}.sides dt{font-weight:700;margin-top:18px}.sides dd{margin:2px 0 0}.prose h3{margin:1.3em 0 .3em}
+
+[lang="mr"] h1 { line-height: 1.3; }
