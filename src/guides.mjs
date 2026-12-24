@@ -1,8 +1,8 @@
 // Short guides: one real question per page. Each says the answer first.
 export const GUIDES = [
-  { file: 'dating-without-swiping.html', head: '#EBCFE6', tone: 'lilac', title: 'Dating app without swiping: how it works', h1: 'Dating without swiping', card: 'Tired of swiping?',
-    desc: 'How a dating app without swiping works, who it suits, and what to check before you join one in India.',
-    answer: 'You tell the app about yourself, it introduces you to people who fit, and you both decide.',
+  { file: 'dating-without-swiping.html', head: '#EBCFE6', tone: 'lilac', title: 'Dating app without swiping in India: how it works', h1: 'Dating without swiping', card: 'Tired of swiping?',
+    desc: 'Xupid is an Indian dating app without swiping. How it works, who it suits, and what to check before you join any app.',
+    answer: 'You tell the app about yourself, it introduces you to people who fit, and you both decide. Xupid works this way. It’s made in Pune, for all of India, and it’s coming soon.',
     body: `<h2>What changes when you stop swiping</h2><ul><li><b>Less scrolling.</b> You look at a few people properly, not a hundred in a queue.</li><li><b>A reason for each match.</b> You know why you might get along before you say hi.</li><li><b>Fewer dead chats.</b> You both said yes, and you already have something to talk about.</li></ul><h2>Who it suits</h2><p>You, if you’re better in conversation than in six photos. If you like flicking through lots of profiles fast, a swiping app will feel more fun.</p><h2>What to check before you join any app</h2><ul><li>Can strangers message you before you agree to it?</li><li>Can you control who sees your photos?</li><li>Is there a selfie check, and block and report in every chat?</li><li>Does it show the full price before you pay?</li></ul><h2>How Xupid does it</h2><p>You chat with your bestie, who works out what you’re like. Then you’re introduced to people who fit, with the reason why. Nobody can text you until you both say yes. <a href="how-it-works.html">See how it works</a>.</p>`,
     next: ['quiz.html', 'Find your dating vibe'] },
   { file: 'dating-app-without-photos.html', head: '#F6ECF4', tone: 'blush', title: 'Dating app without photos: what are your options?', h1: 'Dating without showing your face', card: 'Don’t want your photos out there?',
