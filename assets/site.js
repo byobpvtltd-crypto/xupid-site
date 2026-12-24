@@ -233,19 +233,21 @@ if (inst) {
 /* Waitlist */
 const join = $('#join');
 if (join) {
-  const f = $('form', join), box = $('input', join), oops = $('.oops', join), go = $('button', f);
+  const f = $('form', join), who = $('#jn', join), box = $('#jc', join), oops = $('.oops', join), go = $('button', f);
   const done = () => { $('.ask-in', join).hidden = true; $('.is-in', join).hidden = false; $('.is-in h2', join).focus(); };
   if (location.search === '?in') done();
-  if (location.search === '?check') oops.textContent = 'Check that number or email.';
+  if (location.search === '?check') oops.textContent = 'Check your name and number.';
   f.onsubmit = async e => {
     e.preventDefault();
     if (go.disabled) return;
-    oops.textContent = ''; go.disabled = true;
+    oops.textContent = '';
+    if (!who.value.trim()) { oops.textContent = 'Add your name.'; return who.focus(); }
+    go.disabled = true;
     let code = 0;
-    try { code = (await fetch('/join-list', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contact: box.value }) })).status; } catch {}
+    try { code = (await fetch('/join-list', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: who.value, phone: box.value }) })).status; } catch {}
     go.disabled = false;
     if (code === 200) return done();
-    oops.textContent = code === 400 ? 'Check that number or email.' : 'That didn’t save. Try again in a minute.'; box.focus();
+    oops.textContent = code === 400 ? 'Check your name and 10-digit mobile number.' : 'That didn’t save. Try again in a minute.'; box.focus();
   };
 }
 

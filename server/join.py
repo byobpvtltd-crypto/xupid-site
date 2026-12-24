@@ -1,6 +1,6 @@
-"""Waitlist for xupid.in/join. Saves one phone number or email and the day it was added, nothing else.
-POST /join-list  contact=you@example.com  (form or JSON). The same answer for a new or known contact, so nobody can test who is on the list."""
-import csv, json, os, re, sys, threading, time
+"""Waitlist for xupid.in/join. Saves a first name, a mobile number and the day they were added, nothing else.
+POST /join-list  name=Asha&phone=9876543210  (form or JSON). The same answer for a new or known number, so nobody can test who is on the list."""
+import csv, json, os, re, sys, threading, time, unicodedata
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs
@@ -8,15 +8,15 @@ from urllib.parse import parse_qs
 SAVE, PORT, ORIGIN, PER_MIN, MOST = os.path.join(sys.argv[1], 'waitlist.csv'), int(sys.argv[2]), 'https://xupid.in', 12, 200000
 lock, recent = threading.Lock(), {}
 if not os.path.exists(SAVE):
-    with open(SAVE, 'w', newline='') as f: csv.writer(f).writerow(['contact', 'joined'])
-with open(SAVE, newline='') as f: have = {r[0] for r in csv.reader(f) if r}
+    with open(SAVE, 'w', newline='', encoding='utf-8') as f: csv.writer(f).writerow(['name', 'number', 'joined'])
+with open(SAVE, newline='', encoding='utf-8') as f: have = {r[1] for r in csv.reader(f) if len(r) == 3}
 
-def clean(s):
-    s = s.strip() if isinstance(s, str) else ''
-    if '@' in s:
-        s = s.lower()
-        return s if len(s) <= 120 and re.fullmatch(r"[a-z0-9][a-z0-9._%+'-]*@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,24}", s) else None
-    d = re.sub(r'[\s().-]', '', s)
+def named(s):  # letters in any script, so it can't start a spreadsheet formula
+    s = ' '.join(s.split()) if isinstance(s, str) else ''
+    return s if 0 < len(s) <= 40 and s[0].isalpha() and all(c in " .'’-" or unicodedata.category(c)[0] in 'LM' for c in s) else None
+
+def number(s):
+    d = re.sub(r'[\s().-]', '', s) if isinstance(s, str) else ''
     m = re.fullmatch(r'(?:\+?91|0)?([6-9][0-9]{9})', d, re.ASCII)
     return 'tel:+91' + m[1] if m else None
 
@@ -43,16 +43,16 @@ class H(BaseHTTPRequestHandler):
         form = 'urlencoded' in self.headers.get('Content-Type', '')
         try:
             text = raw.decode()
-            got = parse_qs(text).get('contact', [''])[0] if form else json.loads(text)['contact']
-        except (ValueError, TypeError, KeyError): got = ''
-        who = clean(got)
-        if not who: return self.out(303, {}, '/join?check') if form else self.out(400, {})
+            got = {k: v[0] for k, v in parse_qs(text).items()} if form else json.loads(text)
+            name, who = named(got['name']), number(got['phone'])
+        except (ValueError, TypeError, KeyError): name = who = None
+        if not (name and who): return self.out(303, {}, '/join?check') if form else self.out(400, {})
         with lock:
             if busy(self.headers.get('CF-Connecting-IP', '')): return self.out(429, {})
             if who not in have:
                 if len(have) > MOST: return self.out(503, {})
                 day = datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime('%Y-%m-%d')
-                with open(SAVE, 'a', newline='') as f: csv.writer(f).writerow([who, day]); f.flush(); os.fsync(f.fileno())
+                with open(SAVE, 'a', newline='', encoding='utf-8') as f: csv.writer(f).writerow([name, who, day]); f.flush(); os.fsync(f.fileno())
                 have.add(who)
         self.out(303, {}, '/join?in') if form else self.out(200, {'in': True})
 
