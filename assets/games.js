@@ -66,7 +66,7 @@ export function games({ $, $$, el, store, share, whatsapp, base, cleanName, wait
       $('.left', fl).textContent = count ? `${count} letters left after cancelling the ones you share.` : 'Every letter cancels out. That’s so rare we’re calling it.';
       const tiles = $$('.tiles i', fl); tiles.forEach(t => t.className = '');
       const ring = [...'FLAMES']; let at = 0;
-      if (count) while (ring.length > 1) { at = (at + count - 1) % ring.length; const [gone] = ring.splice(at, 1); await wait(420); if (id !== run) return; tiles['FLAMES'.indexOf(gone)].className = 'gone'; }
+      if (count) while (ring.length > 1) { at = (at + count - 1) % ring.length; const [gone] = ring.splice(at, 1); await wait(100); if (id !== run) return; tiles['FLAMES'.indexOf(gone)].className = 'gone'; }
       const r = count ? ring[0] : 'L'; tiles['FLAMES'.indexOf(r)].className = 'win'; $('.r', fl).textContent = FLAMES[r][0]; $('.r-line', fl).textContent = FLAMES[r][1]; done.hidden = false;
       send(done, () => `I got “${FLAMES[r][0]}” on FLAMES. Try yours:`, () => base + 'flames.html');
       out.scrollIntoView({ block: 'nearest' });

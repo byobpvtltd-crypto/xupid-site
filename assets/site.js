@@ -55,6 +55,15 @@ if (sticky && !sessionStorage.getItem('xupid.bar')) {
 }
 $$('[data-share]').forEach(b => b.onclick = () => share(b.dataset.share, base + (b.dataset.path || '')));
 
+/* Fetches a page the moment a finger or mouse goes near its link, and the main buttons on screen early, so the next page opens at once. */
+const near = new Set([location.pathname]), saving = navigator.connection?.saveData;
+const early = a => { if (a.origin !== location.origin || near.has(a.pathname) || !/(^\/|\/join|\.html)$/.test(a.pathname)) return; near.add(a.pathname); fetch(a.pathname).catch(() => near.delete(a.pathname)); };
+['pointerover', 'touchstart', 'focusin'].forEach(k => document.addEventListener(k, e => { const a = e.target.closest?.('a[href]'); if (a) early(a); }, { passive: true }));
+if (!saving && 'IntersectionObserver' in window) addEventListener('load', () => setTimeout(() => {
+  const seen = new IntersectionObserver(list => list.forEach(x => { if (x.isIntersecting && near.size < 7) { seen.unobserve(x.target); early(x.target); } }));
+  $$('main a.btn[href], nav.main a[href]').forEach(a => seen.observe(a));
+}, 300));
+
 /* Bestie demo: a short scripted version of what the app does */
 const demo = $('.demo');
 if (demo) {
@@ -68,7 +77,7 @@ if (demo) {
   let run = 0;
   const show = n => { n.classList.add('pop'); body.append(n); body.scrollTop = body.scrollHeight; return n; };
   const bub = (t, me) => show(el('p', { className: 'bub ' + (me ? 'me' : 'them'), textContent: t }));
-  const type = async (t, id) => { const d = show(el('p', { className: 'bub them dots' })); d.innerHTML = '<i></i><i></i><i></i>'; await wait(850); d.remove(); if (id === run) bub(t); };
+  const type = async (t, id) => { await wait(50); if (id === run) bub(t); };
   const choose = opts => new Promise(r => { foot.replaceChildren(...opts.map(([t, v, full]) => { const b = el('button', { className: 'say' + (full ? ' full' : ''), textContent: t }); b.onclick = () => { foot.replaceChildren(); r(v); }; return b; })); body.scrollTop = body.scrollHeight; });
   const clear = () => { body.replaceChildren(); body.scrollTop = 0; };
   async function play() {
@@ -76,7 +85,7 @@ if (demo) {
     for (const [q, opts] of TALK) {
       if (!got.length) bub(q); else { await type(q, id); if (id !== run) return; }
       const o = await choose(opts.map(o => [o[0], o])); if (id !== run) return;
-      bub(o[0], true); got.push(o); await type(o[1], id); if (id !== run) return; await wait(250);
+      bub(o[0], true); got.push(o); await type(o[1], id); if (id !== run) return;
     }
     await choose([['See what your bestie noticed', 1, true]]); if (id !== run) return;
     clear(); show(el('h3', { textContent: 'Okay, I see you' }));
