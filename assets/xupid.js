@@ -545,3 +545,9 @@ const cf = $('#contact-form');
 if (cf) cf.onsubmit = e => { e.preventDefault(); const d = new FormData(cf); location.href = `mailto:${cf.dataset.to}?subject=${encodeURIComponent(d.get('topic'))}&body=${encodeURIComponent(d.get('message'))}`; };
 
 games({ $, $$, el, store, share, whatsapp, base, cleanName, wait, toast, counted, agree, savePng });
+
+/* Keep pages on the visitor's device, so the next visit opens without waiting for the line. See sw.js. */
+if (location.hostname === 'xupid.in' && 'serviceWorker' in navigator) {
+  const keep = () => setTimeout(() => navigator.serviceWorker.register('/sw.js').catch(() => {}), 1500);
+  if (document.readyState === 'complete') keep(); else addEventListener('load', keep);
+}
