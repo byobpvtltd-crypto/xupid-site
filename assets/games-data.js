@@ -95,3 +95,41 @@ export const WRAP_SAY = [
   [p => p[0] === 0, 'Main character, solo', 'Zero dates. Great sleep.'],
   [() => true, 'Taking it slow', 'No rush. Good things take chai.'],
 ];
+// The three cards. Only the dating one is counted, so the other two have no count key.
+export const WRAPS = {
+  dating: { card: 'My 2026 dating wrapped', file: 'my-dating-wrapped-2026', text: 'My 2026 in dating', q: WRAP, say: WRAP_SAY },
+  relationship: { card: 'Our 2026 wrapped', file: 'our-relationship-wrapped-2026', text: 'Our 2026 together', q: [
+    [0, 'How long have you been together?', ['Brand new', 'Under a year', 'A few years', 'Feels like forever'], 'Together'],
+    [0, 'How many trips this year?', ['None yet', 'One', 'Two or three', 'Always packing'], 'Trips'],
+    [0, 'Who says sorry first?', ['Me', 'Them', 'Both at once', 'We never fight (lies)'], 'Says sorry first'],
+    [0, 'Your most-sent message?', ['“Reached?”', '“Khana khaya?”', 'Reels, only reels', '“Good morning”'], 'Most sent'],
+    [0, 'Your go-to date?', ['Street food', 'Long drives', 'Movies', 'Staying in'], 'Go-to date'],
+    [0, 'What’s the plan for 2027?', ['A proper trip', 'Meeting the parents', 'More date nights', 'Same again, please'], 'In 2027'],
+  ], say: [
+    [p => p[5] === 1, 'Getting serious', 'Practise your namaste. And your chai.'],
+    [p => p[1] === 3, 'Travel partners', 'One packs. The other forgets the charger.'],
+    [p => p[3] === 2, 'Reels relationship', 'Love is forty reels a day.'],
+    [p => p[0] === 0, 'New and obsessed', 'Your friends have heard everything. Twice.'],
+    [p => p[4] === 0, 'Partners in pani puri', 'One plate. Two spoons. No sharing the last one.'],
+    [p => p[4] === 3, 'Professional homebodies', 'Plans cancelled. Best night ever.'],
+    [p => p[0] === 3, 'Old married energy', 'You finish each other’s fries.'],
+    [() => true, 'Quietly solid', 'No drama. Just the two of you.'],
+  ] },
+  crush: { card: 'My 2026 crush wrapped', file: 'my-crush-wrapped-2026', text: 'My 2026 crush', q: [
+    [0, 'Who was it?', ['A friend', 'Work or college', 'A stranger I kept seeing', 'Someone online'], 'The crush'],
+    [0, 'How did you act around them?', ['Totally normal', 'Forgot how to talk', 'Avoided them', 'Laughed at everything'], 'How I acted'],
+    [0, 'How often did you check their profile?', ['Never', 'Once a week', 'Daily', 'No comment'], 'Profile checks'],
+    [0, 'Did they know?', ['No idea', 'Maybe', 'Yes, I told them', 'Everyone knew'], 'Did they know?'],
+    [0, 'Best moment?', ['They laughed at my joke', 'They texted first', 'We talked for hours', 'Eye contact, once'], 'Best moment'],
+    [0, 'What’s the plan for 2027?', ['Telling them', 'Moving on', 'Waiting for a sign', 'New year, new crush'], 'In 2027'],
+  ], say: [
+    [p => p[3] === 2, 'The brave one', 'You said it out loud. Most people never do.'],
+    [p => p[5] === 0, 'Almost there', 'Practise in the mirror first.'],
+    [p => p[5] === 1, 'Closing the tab', 'Good crush. Better lesson.'],
+    [p => p[2] === 3, 'No further questions', 'We won’t ask about the 2am scrolling.'],
+    [p => p[3] === 3, 'Worst kept secret', 'Even the chaiwala knew.'],
+    [p => p[1] === 1, 'Lost for words', 'They said hi. You said “you too”.'],
+    [p => p[4] === 3, 'Living on eye contact', 'One look. Twelve months.'],
+    [() => true, 'Silent admirer', 'Nobody knew. Except your playlist.'],
+  ] },
+};

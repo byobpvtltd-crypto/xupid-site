@@ -51,7 +51,7 @@ const matchScore = (a, b) => { const ks = Object.keys(TRAITS), d = ks.map(k => [
 
 return { VIBES, QUIZ, DAILY, DATES, ICE, TRAITS, slug, matchScore };
 })();
-const { KNOW, KNOW_SAY, FLAMES, CRUSH, CRUSH_SAY, BIOS, VALENTINE, COUPLE, COUPLE_SAY, ASK, DARES, WRAP, WRAP_SAY } = (() => {
+const { KNOW, KNOW_SAY, FLAMES, CRUSH, CRUSH_SAY, BIOS, VALENTINE, COUPLE, COUPLE_SAY, ASK, DARES, WRAP, WRAP_SAY, WRAPS } = (() => {
 // Shared by the pages (build.mjs) and the games in the browser (games.js).
 // Know-me questions: [what you answer, what your friend sees, options]. Only ever add to the END: links store positions.
 const KNOW = [
@@ -149,8 +149,46 @@ const WRAP_SAY = [
   [p => p[0] === 0, 'Main character, solo', 'Zero dates. Great sleep.'],
   [() => true, 'Taking it slow', 'No rush. Good things take chai.'],
 ];
+// The three cards. Only the dating one is counted, so the other two have no count key.
+const WRAPS = {
+  dating: { card: 'My 2026 dating wrapped', file: 'my-dating-wrapped-2026', text: 'My 2026 in dating', q: WRAP, say: WRAP_SAY },
+  relationship: { card: 'Our 2026 wrapped', file: 'our-relationship-wrapped-2026', text: 'Our 2026 together', q: [
+    [0, 'How long have you been together?', ['Brand new', 'Under a year', 'A few years', 'Feels like forever'], 'Together'],
+    [0, 'How many trips this year?', ['None yet', 'One', 'Two or three', 'Always packing'], 'Trips'],
+    [0, 'Who says sorry first?', ['Me', 'Them', 'Both at once', 'We never fight (lies)'], 'Says sorry first'],
+    [0, 'Your most-sent message?', ['“Reached?”', '“Khana khaya?”', 'Reels, only reels', '“Good morning”'], 'Most sent'],
+    [0, 'Your go-to date?', ['Street food', 'Long drives', 'Movies', 'Staying in'], 'Go-to date'],
+    [0, 'What’s the plan for 2027?', ['A proper trip', 'Meeting the parents', 'More date nights', 'Same again, please'], 'In 2027'],
+  ], say: [
+    [p => p[5] === 1, 'Getting serious', 'Practise your namaste. And your chai.'],
+    [p => p[1] === 3, 'Travel partners', 'One packs. The other forgets the charger.'],
+    [p => p[3] === 2, 'Reels relationship', 'Love is forty reels a day.'],
+    [p => p[0] === 0, 'New and obsessed', 'Your friends have heard everything. Twice.'],
+    [p => p[4] === 0, 'Partners in pani puri', 'One plate. Two spoons. No sharing the last one.'],
+    [p => p[4] === 3, 'Professional homebodies', 'Plans cancelled. Best night ever.'],
+    [p => p[0] === 3, 'Old married energy', 'You finish each other’s fries.'],
+    [() => true, 'Quietly solid', 'No drama. Just the two of you.'],
+  ] },
+  crush: { card: 'My 2026 crush wrapped', file: 'my-crush-wrapped-2026', text: 'My 2026 crush', q: [
+    [0, 'Who was it?', ['A friend', 'Work or college', 'A stranger I kept seeing', 'Someone online'], 'The crush'],
+    [0, 'How did you act around them?', ['Totally normal', 'Forgot how to talk', 'Avoided them', 'Laughed at everything'], 'How I acted'],
+    [0, 'How often did you check their profile?', ['Never', 'Once a week', 'Daily', 'No comment'], 'Profile checks'],
+    [0, 'Did they know?', ['No idea', 'Maybe', 'Yes, I told them', 'Everyone knew'], 'Did they know?'],
+    [0, 'Best moment?', ['They laughed at my joke', 'They texted first', 'We talked for hours', 'Eye contact, once'], 'Best moment'],
+    [0, 'What’s the plan for 2027?', ['Telling them', 'Moving on', 'Waiting for a sign', 'New year, new crush'], 'In 2027'],
+  ], say: [
+    [p => p[3] === 2, 'The brave one', 'You said it out loud. Most people never do.'],
+    [p => p[5] === 0, 'Almost there', 'Practise in the mirror first.'],
+    [p => p[5] === 1, 'Closing the tab', 'Good crush. Better lesson.'],
+    [p => p[2] === 3, 'No further questions', 'We won’t ask about the 2am scrolling.'],
+    [p => p[3] === 3, 'Worst kept secret', 'Even the chaiwala knew.'],
+    [p => p[1] === 1, 'Lost for words', 'They said hi. You said “you too”.'],
+    [p => p[4] === 3, 'Living on eye contact', 'One look. Twelve months.'],
+    [() => true, 'Silent admirer', 'Nobody knew. Except your playlist.'],
+  ] },
+};
 
-return { KNOW, KNOW_SAY, FLAMES, CRUSH, CRUSH_SAY, BIOS, VALENTINE, COUPLE, COUPLE_SAY, ASK, DARES, WRAP, WRAP_SAY };
+return { KNOW, KNOW_SAY, FLAMES, CRUSH, CRUSH_SAY, BIOS, VALENTINE, COUPLE, COUPLE_SAY, ASK, DARES, WRAP, WRAP_SAY, WRAPS };
 })();
 const { games } = (() => {
 
@@ -288,29 +326,33 @@ function games({ $, $$, el, store, share, whatsapp, base, cleanName, wait, toast
     $('.ask', td).onclick = () => share('Truth or dare?', base + 'truth-or-dare.html');
   }
 
-  /* Dating wrapped: six taps, then a story card */
+  /* Dating, relationship and crush wrapped: six taps, then a story card */
   const wr = $('#wrapped');
   if (wr) {
     const asking = $('.asking', wr), out = $('.result', wr), intro = $('.intro', wr);
-    const start = () => { intro.hidden = out.hidden = true; ask(asking, WRAP.map(w => [w[1], w[2]]), done, () => { asking.hidden = true; intro.hidden = false; }); };
+    let W = WRAPS.dating, kind = 'dating';
+    const start = k => { kind = k; W = WRAPS[k]; intro.hidden = out.hidden = true; ask(asking, W.q.map(w => [w[1], w[2]]), done, () => { asking.hidden = true; intro.hidden = false; }); };
     async function draw(p, title) {
       const c = $('canvas', wr), x = c.getContext('2d'); await Promise.all([document.fonts.load('100px "DM Serif Display"'), document.fonts.load('600 50px Figtree')]);
       const fit = (t, size, font, max) => { do x.font = font(size -= 2); while (x.measureText(t).width > max); }, serif = s => `${s}px "DM Serif Display"`, sans = s => `600 ${s}px Figtree`;
-      x.fillStyle = '#6D2963'; x.fillRect(0, 0, 1080, 1920); x.textAlign = 'left'; x.fillStyle = '#EBCFE6'; x.font = sans(50); x.fillText('My 2026 dating wrapped', 90, 260);
+      x.fillStyle = '#6D2963'; x.fillRect(0, 0, 1080, 1920); x.textAlign = 'left'; x.fillStyle = '#EBCFE6'; x.font = sans(50); x.fillText(W.card, 90, 260);
       x.fillStyle = '#fff'; const words = title.split(' '), cut = title.length > 13 ? Math.ceil(words.length / 2) : words.length, rows = [words.slice(0, cut), words.slice(cut)].map(w => w.join(' ')).filter(Boolean);
       rows.forEach((t, i) => { fit(t, 172, serif, 900); x.fillText(t, 90, 430 + i * 160); });
-      WRAP.forEach(([, , a, label], i) => { const y = 760 + i * 150; x.fillStyle = '#EBCFE6'; x.font = sans(38); x.fillText(label, 90, y); x.fillStyle = '#fff'; fit(a[p[i]], 64, sans, 900); x.fillText(a[p[i]], 90, y + 66); });
+      W.q.forEach(([, , a, label], i) => { const y = 760 + i * 150; x.fillStyle = '#EBCFE6'; x.font = sans(38); x.fillText(label, 90, y); x.fillStyle = '#fff'; fit(a[p[i]], 64, sans, 900); x.fillText(a[p[i]], 90, y + 66); });
       x.fillStyle = '#FF9AA8'; x.fillRect(0, 1690, 1080, 230); x.fillStyle = '#2A0F26'; x.font = sans(44); x.fillText('Make yours', 90, 1780); x.font = serif(76); x.fillText('xupid.in/wrapped', 90, 1856);
-      c.setAttribute('aria-label', `Your story card. ${title}. ${WRAP.map((w, i) => `${w[3]}: ${w[2][p[i]]}`).join('. ')}.`);
+      c.setAttribute('aria-label', `Your story card. ${title}. ${W.q.map((w, i) => `${w[3]}: ${w[2][p[i]]}`).join('. ')}.`);
     }
     function done(p) {
-      const [, title, line] = WRAP_SAY.find(r => r[0](p)); out.hidden = false; $('h2', out).textContent = title; $('.line', out).textContent = line; $('.votes', out).textContent = '';
+      const [, title, line] = W.say.find(r => r[0](p)); out.hidden = false; $('h2', out).textContent = title; $('.line', out).textContent = line; $('.votes', out).textContent = '';
       const told = r => { const t = agree(r['w26-dates'], p[0]); $('.votes', out).textContent = t && 'First dates: ' + t; };
-      if (store.get('w26')) counted(['w26-dates'], true).then(told); else { store.set('w26', 1); counted(WRAP.map((w, i) => [w[0], p[i]])).then(told); }
-      const ready = draw(p, title); $('.save', out).onclick = async () => { await ready; savePng($('canvas', wr), 'my-dating-wrapped-2026'); };
-      send(out, () => `My 2026 in dating: “${title}”. Make yours:`, () => base + 'dating-wrapped.html'); go($('h2', out));
+      if (kind !== 'dating') { /* not counted */ } else if (store.get('w26')) counted(['w26-dates'], true).then(told); else { store.set('w26', 1); counted(W.q.map((w, i) => [w[0], p[i]])).then(told); }
+      $('.solo', out).hidden = kind === 'relationship'; $('.duo', out).hidden = kind !== 'relationship';
+      const ready = draw(p, title), name = W.file; $('.save', out).onclick = async () => { await ready; savePng($('canvas', wr), name); };
+      send(out, () => `${W.text}: “${title}”. Make yours:`, () => base + 'dating-wrapped.html' + (kind === 'dating' ? '' : '#' + kind)); go($('h2', out));
     }
-    $('.go', wr).onclick = start; $('.redo', out).onclick = start;
+    $$('[data-kind]', wr).forEach(b => b.onclick = () => start(b.dataset.kind));
+    $('.redo', out).onclick = () => { out.hidden = true; intro.hidden = false; go($('h1', intro)); };
+    if (Object.hasOwn(WRAPS, location.hash.slice(1))) start(location.hash.slice(1)); // a friend's link opens the same kind of card
   }
 
   /* Valentine Week countdown, in local time */
