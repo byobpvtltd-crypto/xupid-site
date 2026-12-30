@@ -10,6 +10,8 @@ const cupid = pose => `<div class="cupid ${pose}" aria-hidden="true"></div>`;
 const C = JSON.parse(readFileSync('src/config.json', 'utf8'));
 const qr = readFileSync('src/qr.svg', 'utf8').replace(/<\?xml.*?\?>|<!DOCTYPE.*?>/gs, '');
 const live = !!(C.playStoreUrl || C.appStoreUrl);
+// On an iPhone in Safari this shows Apple's own bar with the app. Apple hides it where the app isn't sold.
+const iosId = (C.appStoreUrl.match(/id(\d+)$/) || [])[1];
 const esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 // One small script file for every page, and the styles inside each page: on a slow line nothing is left waiting for a second file.
 const read = f => readFileSync(`assets/${f}`, 'utf8').replace(/\r/g, '');
@@ -34,7 +36,8 @@ const NAV = [['quiz.html', 'Vibe quiz'], ['games.html', 'Games'], ['date-ideas.h
 // Tells search engines that Xupid is a brand name, not a misspelling.
 const brand = { '@context': 'https://schema.org', '@graph': [
   { '@type': 'WebSite', '@id': `${C.siteUrl}/#site`, name: 'Xupid', alternateName: ['Xupid dating app', 'xupid.in'], url: `${C.siteUrl}/`, inLanguage: 'en-IN', publisher: { '@id': `${C.siteUrl}/#org` } },
-  { '@type': 'Organization', '@id': `${C.siteUrl}/#org`, name: 'Xupid', url: `${C.siteUrl}/`, logo: `${C.siteUrl}/assets/icon-512.png`, description: 'Xupid is a dating app made in Pune, with no swiping, for adults in India.', areaServed: 'IN', foundingLocation: 'Pune, India', sameAs: [C.instagramUrl].filter(Boolean) },
+  { '@type': 'Organization', '@id': `${C.siteUrl}/#org`, name: 'Xupid', url: `${C.siteUrl}/`, logo: `${C.siteUrl}/assets/icon-512.png`, description: 'Xupid is a dating app made in Pune, with no swiping, for adults in India.', areaServed: 'IN', foundingLocation: 'Pune, India', sameAs: [C.instagramUrl, C.appStoreUrl].filter(Boolean) },
+  ...(C.appStoreUrl ? [{ '@type': 'MobileApplication', '@id': `${C.siteUrl}/#app`, name: 'Xupid', description: 'A dating app with no swiping. You talk, then meet people who fit and see why.', operatingSystem: 'iOS 16.4 or later', applicationCategory: 'LifestyleApplication', url: `${C.siteUrl}/download.html`, installUrl: C.appStoreUrl, offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' }, publisher: { '@id': `${C.siteUrl}/#org` } }] : []),
 ] };
 
 function page(file, title, desc, body, { head = '#fff', index = true, bar = true, ld = null, og = 'og.png?v=4', alt = null, lang = 'en-IN' } = {}) {
@@ -46,7 +49,7 @@ function page(file, title, desc, body, { head = '#fff', index = true, bar = true
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
-${index ? `<link rel="canonical" href="${url}">${(alt || []).map(([l, f]) => `<link rel="alternate" hreflang="${l}" href="${C.siteUrl}/${f}">`).join('')}<meta name="robots" content="max-image-preview:large">${file === 'index.html' ? '<meta name="msvalidate.01" content="9C7FF30B345CA6AC930DCD67EB39A45D">' : ''}` : '<meta name="robots" content="noindex">'}
+${index ? `<link rel="canonical" href="${url}">${(alt || []).map(([l, f]) => `<link rel="alternate" hreflang="${l}" href="${C.siteUrl}/${f}">`).join('')}<meta name="robots" content="max-image-preview:large">${iosId ? `<meta name="apple-itunes-app" content="app-id=${iosId}">` : ''}${file === 'index.html' ? '<meta name="msvalidate.01" content="9C7FF30B345CA6AC930DCD67EB39A45D">' : ''}` : '<meta name="robots" content="noindex">'}
 <meta property="og:type" content="website"><meta property="og:site_name" content="Xupid"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${C.siteUrl}/assets/${og}"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="${head}"><link rel="icon" href="/assets/favicon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/assets/icon-192.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
